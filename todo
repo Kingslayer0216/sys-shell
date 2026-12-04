@@ -1,0 +1,45 @@
+todo for the shell 
+
+- shell
+ -entry
+
+-theme
+ -color
+ -fonts
+ -spacing
+
+- bar/
+ - Bar.qml
+ - Workspace.qml
+ - Clock.qml
+ - Status.qml
+
+- components/ 
+ - reusable Bits: 
+ - CutPanel.qml 
+ - buttons:
+
+- panels/
+ - pop-outs
+ - monitors
+ - ai
+ - wallhaven
+ - settings
+
+- services/
+ - system data:
+ - Audio
+ - Battery
+ - Network:
+ 
+- moduals/
+ - bigger fetures:
+ - launcher 
+ - lockscreen
+ - screenshot:
+
+- assets/
+ - fonts
+ - icons 
+ - images
+ 
