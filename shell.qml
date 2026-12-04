@@ -20,7 +20,7 @@ ShellRoot
         }
             Text
             {
-            text: Qt.formatDateTime(clock.date, "hh:mm")   
+            text: Qt.formatDateTime(clock.date, "yyyy-MM-dd hh:mm")   
             color: "#00d9ff"
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
