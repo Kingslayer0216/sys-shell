@@ -1,12 +1,29 @@
 import QtQuick 
+import Quickshell 
 
-Rectangle {
-    width: 200
-    height: 100
-    color: "#ff6a00"
-
-    border{
-        width: 1
-        color: "#2a3140"
+ShellRoot 
+{
+    PanelWindow 
+    {
+        anchors 
+        {
+            top: true
+            left: true
+            right: true
+        }
+        implicitHeight: 32
+        color: "#0b0d12"
+        SystemClock 
+        {
+            id: clock
+            precision: SystemClock.Minutes
+        }
+            Text
+            {
+            text: Qt.formatDateTime(clock.date, "hh:mm")   
+            color: "#00d9ff"
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            }
     }
 }
