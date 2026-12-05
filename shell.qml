@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import QtQuick.Shapes
 
 ShellRoot
 {
@@ -14,12 +13,24 @@ ShellRoot
             right: true
         }
         implicitHeight: Theme.barHeight
-        color: Theme.bg
+        color: "transparent"
 
         SystemClock
         {
             id: clock
             precision: SystemClock.Seconds
+        }
+
+        // --- Right module: readouts + clock ---
+        CutPanel
+        {
+            anchors.left: status.left
+            anchors.right: clockText.right
+            anchors.top: clockText.top
+            anchors.bottom: clockText.bottom
+            anchors.margins: -Theme.unit
+            fill: Theme.bg
+            stroke: Theme.line
         }
 
         Text
@@ -29,6 +40,7 @@ ShellRoot
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.right: parent.right
+            anchors.rightMargin: Theme.unit * 2
             anchors.verticalCenter: parent.verticalCenter
             text:
             {
@@ -42,12 +54,24 @@ ShellRoot
                 }
             }
         }
+
         Status
         {
+            id: status
             anchors.right: clockText.left
             anchors.rightMargin: Theme.unit * 2
             anchors.verticalCenter: parent.verticalCenter
         }
+
+        // --- Left module: workspaces ---
+        CutPanel
+        {
+            anchors.fill: workspaceRow
+            anchors.margins: -Theme.unit
+            fill: Theme.bg
+            stroke: Theme.line
+        }
+
         Row
         {
             id: workspaceRow
