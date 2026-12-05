@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Io
+
 Row
 {
     spacing: Theme.unit * 2
@@ -15,6 +16,7 @@ Row
         id: pwTracker
         objects: [Pipewire.defaultAudioSink]
     }
+
     Text
     {
         text: "VOL " + String(Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)).padStart(3, "0") + "%"
@@ -22,13 +24,15 @@ Row
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
     }
+
     Text
     {
-    text: "CPU " + String(cpu).padStart(3, "0") + "%"
-    color: Theme.dim
-    font.family: Theme.font
-    font.pixelSize: Theme.fontSize
+        text: "CPU " + String(cpu).padStart(3, "0") + "%"
+        color: Theme.dim
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
     }
+
     Text
     {
         text: "MEM " + String(mem).padStart(3, "0") + "%"
@@ -36,6 +40,7 @@ Row
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
     }
+
     Row
     {
         spacing: Theme.unit / 2
@@ -47,6 +52,12 @@ Row
             height: 6
             color: Theme.ok
             anchors.verticalCenter: parent.verticalCenter
+            SequentialAnimation on opacity
+            {
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.2; duration: 600 }
+                NumberAnimation { to: 1.0; duration: 600 }
+            }
         }
 
         Text
@@ -57,7 +68,7 @@ Row
             font.pixelSize: Theme.fontSize
         }
     }
-}
+
     FileView
     {
         id: memFile
@@ -70,6 +81,7 @@ Row
             mem = Math.round((total - available) / total * 100)
         }
     }
+
     FileView
     {
         id: statFile
@@ -96,6 +108,7 @@ Row
             lastIdle = idle
         }
     }
+
     Timer
     {
         interval: 1000
