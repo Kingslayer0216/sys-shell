@@ -11,16 +11,26 @@ Row
     property real lastTotal: 0
     property real lastIdle: 0
     property int vol: Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)
+
     PwObjectTracker
     {
         id: pwTracker
         objects: [Pipewire.defaultAudioSink]
     }
 
+    // --- VOL ---
     Row
     {
         spacing: Theme.unit / 2
 
+        Text
+        {
+            text: "音量"
+            color: Theme.dim
+            font.family: Theme.fontJp
+            font.pixelSize: Theme.fontSize - 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
         Text
         {
             text: "VOL"
@@ -37,10 +47,19 @@ Row
         }
     }
 
+    // --- CPU ---
     Row
     {
         spacing: Theme.unit / 2
 
+        Text
+        {
+            text: "処理"
+            color: Theme.dim
+            font.family: Theme.fontJp
+            font.pixelSize: Theme.fontSize - 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
         Text
         {
             text: "CPU"
@@ -57,10 +76,19 @@ Row
         }
     }
 
+    // --- MEM ---
     Row
     {
         spacing: Theme.unit / 2
 
+        Text
+        {
+            text: "記憶"
+            color: Theme.dim
+            font.family: Theme.fontJp
+            font.pixelSize: Theme.fontSize - 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
         Text
         {
             text: "MEM"
@@ -77,11 +105,20 @@ Row
         }
     }
 
+    // --- STATUS ---
     Row
     {
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
+        Text
+        {
+            text: "状態"
+            color: Theme.dim
+            font.family: Theme.fontJp
+            font.pixelSize: Theme.fontSize - 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
         Rectangle
         {
             width: 6
@@ -95,7 +132,6 @@ Row
                 NumberAnimation { to: 1.0; duration: 600 }
             }
         }
-
         Text
         {
             text: "STATUS: NOMINAL"
