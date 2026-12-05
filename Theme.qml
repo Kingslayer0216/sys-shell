@@ -15,12 +15,12 @@ Singleton {
     readonly property color info: "#00d9ff"    // cyan: information
     readonly property color ok: "#c6ff00"      // green: OK / nominal
     readonly property color warn: "#ff2e4d"    // red: warning
-
+    readonly property color kanji: "#4fa3b8"   // muted cyan: Japanese labels
     // --- Fonts ---
     readonly property string font: "Share Tech Mono"
     readonly property string fontJp: "Noto Sans CJK JP"
     readonly property int fontSize: 12
-
+    readonly property int kanjiOffset: 1
     // --- Spacing ---
     readonly property int unit: 8              // use multiples of this
     readonly property int barHeight: 32

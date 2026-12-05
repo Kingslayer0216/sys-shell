@@ -22,14 +22,16 @@ Row
     Row
     {
         spacing: Theme.unit / 2
+        anchors.verticalCenter: parent.verticalCenter
 
         Text
         {
             text: "音量"
-            color: Theme.dim
+            color: Theme.kanji
             font.family: Theme.fontJp
             font.pixelSize: Theme.fontSize - 2
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: Theme.kanjiOffset
         }
         Text
         {
@@ -37,6 +39,7 @@ Row
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
         Text
         {
@@ -44,6 +47,7 @@ Row
             color: vol > 90 ? Theme.warn : vol > 60 ? Theme.active : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 
@@ -51,14 +55,16 @@ Row
     Row
     {
         spacing: Theme.unit / 2
+        anchors.verticalCenter: parent.verticalCenter
 
         Text
         {
             text: "処理"
-            color: Theme.dim
+            color: Theme.kanji
             font.family: Theme.fontJp
             font.pixelSize: Theme.fontSize - 2
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: Theme.kanjiOffset
         }
         Text
         {
@@ -66,6 +72,7 @@ Row
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
         Text
         {
@@ -73,6 +80,7 @@ Row
             color: cpu > 90 ? Theme.warn : cpu > 70 ? Theme.active : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 
@@ -80,14 +88,16 @@ Row
     Row
     {
         spacing: Theme.unit / 2
+        anchors.verticalCenter: parent.verticalCenter
 
         Text
         {
             text: "記憶"
-            color: Theme.dim
+            color: Theme.kanji
             font.family: Theme.fontJp
             font.pixelSize: Theme.fontSize - 2
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: Theme.kanjiOffset
         }
         Text
         {
@@ -95,6 +105,7 @@ Row
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
         Text
         {
@@ -102,6 +113,7 @@ Row
             color: mem > 90 ? Theme.warn : mem > 70 ? Theme.active : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 
@@ -114,10 +126,11 @@ Row
         Text
         {
             text: "状態"
-            color: Theme.dim
+            color: Theme.kanji
             font.family: Theme.fontJp
             font.pixelSize: Theme.fontSize - 2
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: Theme.kanjiOffset
         }
         Rectangle
         {
@@ -138,6 +151,7 @@ Row
             color: Theme.ok
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
         }
     }
 

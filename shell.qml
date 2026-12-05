@@ -55,11 +55,22 @@ ShellRoot
                 }
             }
         }
+        Text
+        {
+            id: clockLabel
+            text: "時刻"
+            color: Theme.kanji
+            font.family: Theme.fontJp
+            font.pixelSize: Theme.fontSize - 2
+            anchors.right: clockText.left
+            anchors.rightMargin: Theme.unit / 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
 
         Status
         {
             id: status
-            anchors.right: clockText.left
+            anchors.right: clockLabel.left
             anchors.rightMargin: Theme.unit * 2
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -102,7 +113,7 @@ ShellRoot
             Text
             {
                 text: "作業"
-                color: Theme.dim
+                color: Theme.kanji
                 font.family: Theme.fontJp
                 font.pixelSize: Theme.fontSize
                 anchors.verticalCenter: parent.verticalCenter
