@@ -16,15 +16,6 @@ ShellRoot
         implicitHeight: Theme.barHeight
         color: Theme.bg
 
-        CutPanel
-        {
-            anchors.centerIn: parent
-            width: 120
-            height: 24
-            stroke: Theme.warn
-            cut: 5
-        }
-
         SystemClock
         {
             id: clock
