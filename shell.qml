@@ -21,6 +21,8 @@ ShellRoot
             anchors.centerIn: parent
             width: 120
             height: 24
+            stroke: Theme.warn
+            cut: 5
         }
 
         SystemClock

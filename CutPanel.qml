@@ -7,17 +7,21 @@ Shape
     id: root
     width:40
     height: 20
+    property color fill: Theme.active
+    property color stroke: Theme.line
+    property int cut: 5
+    
     ShapePath 
     {
-        fillColor: Theme.active
-        strokeColor: Theme.line
+        fillColor: root.fill
+        strokeColor: root.stroke
         strokeWidth: 1
-        startX: 5; startY: 0        // start: top, after the cut
+        startX: root.cut; startY: 0        // start: top, after the cut
         PathLine { x:root.width; y: 0 }    // top-right corner
-        PathLine { x: root.width; y: root.height - 5 }   // down the right side
-        PathLine { x: root.width - 5; y: root.height }   // diagonal cut, bottom-right
+        PathLine { x: root.width; y: root.height - root.cut }   // down the right side
+        PathLine { x: root.width - root.cut; y: root.height }   // diagonal cut, bottom-right
         PathLine { x: 0; y: root.height }    // bottom-left corner
-        PathLine { x: 0; y: 5 }     // up the left side
-        PathLine { x: 5; y: 0 }     // diagonal cut, back to start
+        PathLine { x: 0; y: root.cut }     // up the left side
+        PathLine { x: root.cut; y: 0 }     // diagonal cut, back to start
     }
 }
