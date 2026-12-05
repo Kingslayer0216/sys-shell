@@ -2,15 +2,21 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-Rectangle
+Item
 {
     required property var modelData
     id: workspaceButton
     width: Theme.unit * 2
     height: Theme.unit * 2
-    color: modelData.active ? Theme.active : Theme.panel
-    radius: Theme.unit / 2
-    
+
+    CutPanel
+    {
+        anchors.fill: parent
+        fill: modelData.active ? Theme.active : Theme.panel
+        stroke: Theme.line
+        cut: 5
+    }
+        
     Text
     {
         anchors.centerIn: parent
