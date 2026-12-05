@@ -24,6 +24,7 @@ ShellRoot
         // --- Right module: readouts + clock ---
         CutPanel
         {
+            id: rightPanel
             anchors.left: status.left
             anchors.right: clockText.right
             anchors.top: clockText.top
@@ -66,12 +67,20 @@ ShellRoot
         // --- Left module: workspaces ---
         CutPanel
         {
+            id: leftPanel
             anchors.fill: workspaceRow
             anchors.margins: -Theme.unit
             fill: Theme.bg
             stroke: Theme.line
         }
-
+        Rectangle
+        {
+            anchors.left: leftPanel.left
+            anchors.bottom: leftPanel.bottom
+            width: 40
+            height: 2
+            color: Theme.active
+        }
         Row
         {
             id: workspaceRow
@@ -79,12 +88,39 @@ ShellRoot
             anchors.left: parent.left
             anchors.leftMargin: Theme.unit * 2
             anchors.verticalCenter: parent.verticalCenter
-
+            
+            Text
+            {
+                text: "SYS//HYPR-01"
+                color: Theme.active
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
+                font.letterSpacing: 2
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            
+            Text
+            {
+                text: "作業"
+                color: Theme.dim
+                font.family: Theme.fontJp
+                font.pixelSize: Theme.fontSize
+                anchors.verticalCenter: parent.verticalCenter
+            }
             Repeater
             {
                 model: Hyprland.workspaces
                 delegate: WorkspaceButton {}
             }
+        }
+        
+        Rectangle
+        {
+            anchors.left: leftPanel.right
+            anchors.right: rightPanel.left
+            anchors.verticalCenter: parent.verticalCenter
+            height: 1
+            color: Theme.line
         }
     }
 }
