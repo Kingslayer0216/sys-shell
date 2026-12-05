@@ -36,6 +36,28 @@ Row
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
     }
+    Row
+    {
+        spacing: Theme.unit / 2
+        anchors.verticalCenter: parent.verticalCenter
+
+        Rectangle
+        {
+            width: 6
+            height: 6
+            color: Theme.ok
+            anchors.verticalCenter: parent.verticalCenter
+        }
+
+        Text
+        {
+            text: "STATUS: NOMINAL"
+            color: Theme.ok
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
+    }
+}
     FileView
     {
         id: memFile
