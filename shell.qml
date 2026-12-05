@@ -11,8 +11,8 @@ ShellRoot
             left: true
             right: true
         }
-        implicitHeight: 32
-        color: "#0b0d12"
+        implicitHeight: Theme.barHeight
+        color: Theme.Bg
         SystemClock 
         {
             id: clock
@@ -20,7 +20,7 @@ ShellRoot
         }
             Text
             {
-            color: "#00d9ff"
+            color: Theme.Info
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text:  
@@ -32,7 +32,6 @@ ShellRoot
                 else 
                 {
                     return  Qt.formatDateTime(clock.date, "yyyy-MM-dd hh:mm")
-                
                 }
             }
         }
