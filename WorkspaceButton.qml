@@ -6,8 +6,8 @@ Item
 {
     required property var modelData
     id: workspaceButton
-    width: Theme.unit * 2
-    height: Theme.unit * 2
+    width: Theme.unit * 3
+    height: Theme.unit * 2.1
 
     CutPanel
     {
@@ -16,7 +16,7 @@ Item
         stroke: Theme.line
         cut: 5
     }
-        
+
     Text
     {
         anchors.centerIn: parent

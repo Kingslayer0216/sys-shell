@@ -33,6 +33,7 @@ ShellRoot
 
         Text
         {
+            id: clockText
             color: Theme.info
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
@@ -49,6 +50,12 @@ ShellRoot
                     return Qt.formatDateTime(clock.date, "yyyy-MM-dd hh:mm")
                 }
             }
+        }
+        Status
+        {
+            anchors.right: clockText.left
+            anchors.rightMargin: Theme.unit * 2
+            anchors.verticalCenter: parent.verticalCenter
         }
         Row
         {
