@@ -51,30 +51,7 @@ ShellRoot
             Repeater
             {
                 model: Hyprland.workspaces
-                delegate: Rectangle
-                {
-                    width: Theme.unit * 2
-                    height: Theme.unit * 2
-                    color: modelData.active ? Theme.active : Theme.panel
-                    radius: Theme.unit / 2
-
-                    Text
-                    {
-                        anchors.centerIn: parent
-                        color: Theme.text
-                        font.family: Theme.font
-                        font.pixelSize: Theme.fontSize
-                        text: modelData.id
-                    }
-                    MouseArea
-                    {
-                        anchors.fill: parent
-                        onClicked:
-                        {
-                            Hyprland.dispatch("workspace " + modelData.id)
-                        }
-                    }
-                }
+                delegate: WorkspaceButton {}
             }
         }
     }
