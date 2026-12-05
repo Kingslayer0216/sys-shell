@@ -74,7 +74,21 @@ ShellRoot
             anchors.rightMargin: Theme.unit * 2
             anchors.verticalCenter: parent.verticalCenter
         }
+        // --- Middle module: target ---
+        CutPanel
+        {
+            id: centerPanel
+            anchors.fill: target
+            anchors.margins: -Theme.unit
+            fill: Theme.bg
+            stroke: Theme.line
+        }
 
+Target
+{
+    id: target
+    anchors.centerIn: parent
+}
         // --- Left module: workspaces ---
         CutPanel
         {
@@ -125,9 +139,19 @@ ShellRoot
             }
         }
         
+        // --- Connecting lines ---
         Rectangle
         {
             anchors.left: leftPanel.right
+            anchors.right: centerPanel.left
+            anchors.verticalCenter: parent.verticalCenter
+            height: 1
+            color: Theme.line
+        }
+
+        Rectangle
+        {
+            anchors.left: centerPanel.right
             anchors.right: rightPanel.left
             anchors.verticalCenter: parent.verticalCenter
             height: 1
