@@ -10,35 +10,71 @@ Row
     property int mem: 0
     property real lastTotal: 0
     property real lastIdle: 0
-
+    property int vol: Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)
     PwObjectTracker
     {
         id: pwTracker
         objects: [Pipewire.defaultAudioSink]
     }
 
-    Text
+    Row
     {
-        text: "VOL " + String(Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)).padStart(3, "0") + "%"
-        color: Theme.dim
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
+        spacing: Theme.unit / 2
+
+        Text
+        {
+            text: "VOL"
+            color: Theme.dim
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
+        Text
+        {
+            text: String(vol).padStart(3, "0") + "%"
+            color: vol > 90 ? Theme.warn : vol > 60 ? Theme.active : Theme.text
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
     }
 
-    Text
+    Row
     {
-        text: "CPU " + String(cpu).padStart(3, "0") + "%"
-        color: Theme.dim
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
+        spacing: Theme.unit / 2
+
+        Text
+        {
+            text: "CPU"
+            color: Theme.dim
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
+        Text
+        {
+            text: String(cpu).padStart(3, "0") + "%"
+            color: cpu > 90 ? Theme.warn : cpu > 70 ? Theme.active : Theme.text
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
     }
 
-    Text
+    Row
     {
-        text: "MEM " + String(mem).padStart(3, "0") + "%"
-        color: Theme.dim
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
+        spacing: Theme.unit / 2
+
+        Text
+        {
+            text: "MEM"
+            color: Theme.dim
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
+        Text
+        {
+            text: String(mem).padStart(3, "0") + "%"
+            color: mem > 90 ? Theme.warn : mem > 70 ? Theme.active : Theme.text
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+        }
     }
 
     Row
