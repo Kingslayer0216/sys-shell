@@ -12,7 +12,7 @@ Row
     }
     Text
     {
-        text: "VOL " + Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100) + "%"
+        text: "VOL " + String(Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)).padStart(3, "0") + "%"
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
