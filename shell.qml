@@ -58,6 +58,14 @@ ShellRoot
                     color: modelData.active ? Theme.active : Theme.panel
                     radius: Theme.unit / 2
 
+                    Text
+                    {
+                        anchors.centerIn: parent
+                        color: Theme.text
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                        text: modelData.id
+                    }
                     MouseArea
                     {
                         anchors.fill: parent
