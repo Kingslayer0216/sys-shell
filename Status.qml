@@ -13,7 +13,13 @@ Row
     property int vol: Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)
     property string level: (cpu > 90 || mem > 90) ? "WARNING" : (cpu > 70 || mem > 70) ? "CAUTION" : "NOMINAL"
     property color levelColor: level === "WARNING" ? Theme.warn : level === "CAUTION" ? Theme.active : Theme.ok
-
+    property string cause:
+    {
+        let parts = []
+        if (cpu > 70) parts.push("CPU")
+        if (mem > 70) parts.push("MEM")
+        return parts.join("+")
+    }
 
     PwObjectTracker
     {
@@ -148,9 +154,10 @@ Row
                 NumberAnimation { to: 1.0; duration: 600 }
             }
         }
+        
         Text
         {
-            text: "STATUS: " + level
+            text: level === "NOMINAL" ? "STATUS: NOMINAL" : level + ": " + cause
             color: levelColor
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
