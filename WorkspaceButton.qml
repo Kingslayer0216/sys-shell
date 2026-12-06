@@ -7,7 +7,7 @@ Item
     required property var modelData
     id: workspaceButton
     width: Theme.unit * 3
-    height: Theme.unit * 2.1
+    height: Theme.unit * 2
 
     CutPanel
     {

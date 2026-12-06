@@ -1,16 +1,16 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
-import Quickshell.Io
 
 Row
 {
     spacing: Theme.unit * 2
-    property int cpu: 0
-    property int mem: 0
-    property real lastTotal: 0
-    property real lastIdle: 0
+
+    // Short names for the service values, so the code below stays readable
+    property int cpu: SystemStats.cpu
+    property int mem: SystemStats.mem
     property int vol: Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)
+
     property string level: (cpu > 90 || mem > 90) ? "WARNING" : (cpu > 70 || mem > 70) ? "CAUTION" : "NOMINAL"
     property color levelColor: level === "WARNING" ? Theme.warn : level === "CAUTION" ? Theme.active : Theme.ok
     property string cause:
@@ -60,9 +60,10 @@ Row
         }
     }
 
-    // --- CPU ---
+    // --- CPU (only when there is no telemetry screen, e.g. on the laptop) ---
     Row
     {
+        visible: !Config.hasTelemetryScreen
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
@@ -93,9 +94,10 @@ Row
         }
     }
 
-    // --- MEM ---
+    // --- MEM (only when there is no telemetry screen) ---
     Row
     {
+        visible: !Config.hasTelemetryScreen
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
@@ -125,8 +127,8 @@ Row
             anchors.verticalCenter: parent.verticalCenter
         }
     }
-       
-    // --- STATUS ---
+
+    // --- STATUS (always shown, watches everything) ---
     Row
     {
         spacing: Theme.unit / 2
@@ -154,7 +156,6 @@ Row
                 NumberAnimation { to: 1.0; duration: level === "WARNING" ? 200 : 600 }
             }
         }
-        
         Text
         {
             text: level === "NOMINAL" ? "STATUS: NOMINAL" : level + ": " + cause
@@ -162,58 +163,6 @@ Row
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
-        }
-    }
-
-    FileView
-    {
-        id: memFile
-        path: "/proc/meminfo"
-        onLoaded:
-        {
-            const text = memFile.text()
-            const total = parseInt(text.match(/MemTotal:\s+(\d+)/)[1])
-            const available = parseInt(text.match(/MemAvailable:\s+(\d+)/)[1])
-            mem = Math.round((total - available) / total * 100)
-        }
-    }
-
-    FileView
-    {
-        id: statFile
-        path: "/proc/stat"
-        onLoaded:
-        {
-            const parts = statFile.text().split("\n")[0].trim().split(/\s+/)
-
-            let total = 0
-            for (let i = 1; i < parts.length; i++)
-            {
-                total += parseInt(parts[i])
-            }
-            const idle = parseInt(parts[4]) + parseInt(parts[5])
-
-            const diffTotal = total - lastTotal
-            const diffIdle = idle - lastIdle
-            if (lastTotal > 0 && diffTotal > 0)
-            {
-                cpu = Math.round((1 - diffIdle / diffTotal) * 100)
-            }
-
-            lastTotal = total
-            lastIdle = idle
-        }
-    }
-
-    Timer
-    {
-        interval: 1000
-        running: true
-        repeat: true
-        onTriggered:
-        {
-            memFile.reload()
-            statFile.reload()
         }
     }
 }

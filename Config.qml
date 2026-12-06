@@ -21,4 +21,9 @@ Singleton
         const roles = ["main", "telemetry", "media"]
         return roles[index] ?? "main"
     }
+
+    // Is there a screen with the telemetry role right now?
+    // Updates by itself when a monitor is plugged in or out.
+    readonly property bool hasTelemetryScreen:
+        Quickshell.screens.some(s => screenRole(s) === "telemetry")
 }
