@@ -26,7 +26,7 @@ Row
     Text
     {
         text: ToplevelManager.activeToplevel?.title ?? "NO TARGET"
-        color: Theme.text
+        color: ToplevelManager.activeToplevel ? Theme.text : Theme.warn
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         anchors.verticalCenter: parent.verticalCenter

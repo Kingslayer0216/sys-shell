@@ -11,6 +11,9 @@ Row
     property real lastTotal: 0
     property real lastIdle: 0
     property int vol: Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)
+    property string level: (cpu > 90 || mem > 90) ? "WARNING" : (cpu > 70 || mem > 70) ? "CAUTION" : "NOMINAL"
+    property color levelColor: level === "WARNING" ? Theme.warn : level === "CAUTION" ? Theme.active : Theme.ok
+
 
     PwObjectTracker
     {
@@ -136,7 +139,7 @@ Row
         {
             width: 6
             height: 6
-            color: Theme.ok
+            color: levelColor
             anchors.verticalCenter: parent.verticalCenter
             SequentialAnimation on opacity
             {
@@ -147,8 +150,8 @@ Row
         }
         Text
         {
-            text: "STATUS: NOMINAL"
-            color: Theme.ok
+            text: "STATUS: " + level
+            color: levelColor
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter

@@ -24,4 +24,6 @@ Singleton {
     // --- Spacing ---
     readonly property int unit: 8              // use multiples of this
     readonly property int barHeight: 32
+
+    property string level: (cpu > 90 || mem > 90) ? "WARNING" : (cpu > 70 || mem > 70) ? "CAUTION" : "NOMINAL"
 }
