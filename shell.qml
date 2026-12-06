@@ -147,7 +147,7 @@ ShellRoot
 
                 Text
                 {
-                    text: "SYS//HYPR-01"
+                    text: Config.screenType(modelData) + " / " + Config.screenRole(modelData)
                     color: Theme.active
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
