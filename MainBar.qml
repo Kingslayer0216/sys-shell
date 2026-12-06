@@ -4,6 +4,9 @@ import Quickshell.Hyprland
 
 PanelWindow
 {
+    id: bar
+    property bool monitorOpen: false
+
     anchors
     {
         top: true
@@ -12,6 +15,7 @@ PanelWindow
     }
     implicitHeight: Theme.barHeight
     color: "transparent"
+
 
     SystemClock
     {
@@ -73,6 +77,13 @@ PanelWindow
         anchors.right: clockLabel.left
         anchors.rightMargin: Theme.unit * 2
         anchors.verticalCenter: parent.verticalCenter
+    }
+
+    MouseArea
+    {
+        anchors.fill: rightPanel
+        cursorShape: Qt.PointingHandCursor
+        onClicked: bar.monitorOpen = !bar.monitorOpen
     }
 
     // --- Comms module: network + bluetooth ---
@@ -189,5 +200,13 @@ PanelWindow
         anchors.verticalCenter: parent.verticalCenter
         height: 1
         color: Theme.line
+    }
+    // --- MONITOR popup ---
+    MonitorPanel
+    {
+        anchor.window: bar
+        anchor.rect.x: rightPanel.x + rightPanel.width - implicitWidth
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.monitorOpen
     }
 }
