@@ -29,7 +29,7 @@ Singleton
         if (mouseOn)
             list.push({ name: "AEROX 9", type: "mouse", battery: mouseBattery,
                         charging: mouseCharging, source: "rivalcfg" })
-        or (const d of Bluetooth.devices.values)
+        for (const d of Bluetooth.devices.values)
         {
             if (!d.connected || !d.batteryAvailable) continue
             list.push({ name: d.name, type: typeFor(d.name, d.icon), battery: Math.round(d.battery * 100),
