@@ -68,4 +68,16 @@ Row
             hoverEnabled: true
         }
     }
+    // --- Link quality ---
+    Text
+    {
+        property color qColor: NetworkStats.quality === "GOOD" ? Theme.ok
+                            : NetworkStats.quality === "SLOW" ? Theme.active
+                            : Theme.warn
+        text: "LINK " + NetworkStats.quality + " " + String(NetworkStats.ping).padStart(3, "0") + "ms"
+        color: qColor
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        anchors.verticalCenter: parent.verticalCenter
+    }
 }

@@ -188,5 +188,10 @@ Row
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
+        // --- Network ---
+        Network
+        {
+            anchors.verticalCenter: parent.verticalCenter
+        }
     }
 }

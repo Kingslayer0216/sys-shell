@@ -13,6 +13,15 @@ Singleton
     property string vpnName: ""
     property string netDevice: ""
     property int linkSpeed: 0       // Mbit/s the cable/wifi can do
+    property int ping: 0            // ms
+    property int loss: 0            // % packet loss
+    property string quality:
+    !online ? "DOWN"
+    : loss >= 100 ? "DOWN"
+    : (loss > 5 || ping > 150) ? "BAD"
+    : ping > 60 ? "SLOW"
+    : "GOOD"
+
     property real rxSpeed: 0        // bytes per second, down
     property real txSpeed: 0        // bytes per second, up
     property real lastRx: 0
@@ -111,5 +120,31 @@ Singleton
         running: true
         repeat: true
         onTriggered: netDev.reload()
+    }
+
+    Process
+    {
+        id: pingProc
+        command: ["ping", "-c", "3", "-i", "0.3", "-W", "1", "1.1.1.1"]
+        running: true
+
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                const lossMatch = text.match(/(\d+)% packet loss/)
+                const rttMatch = text.match(/= [\d.]+\/([\d.]+)\//)
+                loss = lossMatch ? parseInt(lossMatch[1]) : 100
+                ping = rttMatch ? Math.round(parseFloat(rttMatch[1])) : 0
+            }
+        }
+    }
+
+    Timer
+    {
+        interval: 10000
+        running: true
+        repeat: true
+        onTriggered: pingProc.running = true
     }
 }
