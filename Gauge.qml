@@ -10,10 +10,10 @@ Item
     property string valueText: String(Math.round(value)).padStart(3, "0") + "%"
     property real caution: 70           // orange from here
     property real warning: 90           // red from here
-    property color barColor: value > warning ? Theme.warn
-                           : value > caution ? Theme.active
-                           : Theme.info
-
+    property color barColor: lowIsBad
+        ? (value < 15 ? Theme.warn : value < 30 ? Theme.active : Theme.ok)
+        : (value > warning ? Theme.warn : value > caution ? Theme.active : Theme.info)
+    property bool lowIsBad: false       // true for batteries: low = red
     implicitHeight: labelText.height + 3 + 4    // text + gap + bar
 
     // Label on the left
@@ -32,7 +32,7 @@ Item
     Text
     {
         text: root.valueText
-        color: root.value > root.caution ? root.barColor : Theme.text
+        color: (lowIsBad ? root.value < 30 : root.value > root.caution) ? root.barColor : Theme.text
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         anchors.right: parent.right
@@ -41,7 +41,7 @@ Item
 
     // The empty track
     Rectangle
-    {
+    { 
         id: track
         anchors.left: parent.left
         anchors.right: parent.right
