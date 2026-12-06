@@ -6,7 +6,7 @@ PopupWindow
 {
     property var adapter: Bluetooth.defaultAdapter
     onVisibleChanged: if (visible) DeviceStats.refresh()
-    
+
     implicitWidth: 300
     implicitHeight: content.height + Theme.unit * 4
     color: "transparent"
@@ -113,26 +113,21 @@ PopupWindow
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
-            visible: DeviceStats.headsetOn || DeviceStats.mouseOn
+            visible: DeviceStats.devices.length > 0
         }
 
-        Gauge
+        Repeater
         {
-            width: parent.width
-            visible: DeviceStats.headsetOn
-            label: "G535" + (DeviceStats.headsetCharging ? " ⚡" : "")
-            value: DeviceStats.headsetBattery
-            lowIsBad: true
-        }
+            model: DeviceStats.devices
 
-        Gauge
-        {
-            width: parent.width
-            visible: DeviceStats.mouseOn
-            label: "AEROX 9" + (DeviceStats.mouseCharging ? " ⚡" : "")
-            value: DeviceStats.mouseBattery
-            lowIsBad: true
+            delegate: Gauge
+            {
+                required property var modelData
+                width: parent.width
+                label: modelData.name + (modelData.charging ? " ⚡" : "")
+                value: modelData.battery
+                lowIsBad: true
+            }
         }
-        
     }
 }
