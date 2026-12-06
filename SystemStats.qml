@@ -3,14 +3,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Reads all system data ONCE. Bars and readouts use SystemStats.cpu, SystemStats.mem, etc.
+// Reads all system data ONCE. Bars and readouts use SystemStats.cpu, SystemStats.gpuTemp, etc.
 // Only data in here, nothing visible.
 Singleton
 {
+    // --- CPU + memory ---
     property int cpu: 0
     property int mem: 0
     property real lastTotal: 0
     property real lastIdle: 0
+
+    // --- Temperatures + GPU ---
+    property int cpuTemp: 0
+    property int gpuTemp: 0
+    property int gpuLoad: 0
+    property real vramUsed: 0
+    property real vramTotal: 1
+    property int vram: Math.round(vramUsed / vramTotal * 100)   // % used
 
     FileView
     {
@@ -52,6 +61,33 @@ Singleton
         }
     }
 
+    Process
+    {
+        id: sensorsProc
+        command: ["sensors", "-j"]
+        running: true
+
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                const data = JSON.parse(text)
+                for (const chip in data)
+                {
+                    if (chip.startsWith("k10temp"))
+                        cpuTemp = Math.round(data[chip]["Tctl"]["temp1_input"])
+                    if (chip.startsWith("amdgpu"))
+                        gpuTemp = Math.round(data[chip]["edge"]["temp1_input"])
+                }
+            }
+        }
+    }
+
+    FileView { id: gpuBusyFile; path: "/sys/class/drm/card1/device/gpu_busy_percent"; onLoaded: gpuLoad = parseInt(text()) }
+    FileView { id: vramUsedFile; path: "/sys/class/drm/card1/device/mem_info_vram_used"; onLoaded: vramUsed = parseInt(text()) }
+    FileView { id: vramTotalFile; path: "/sys/class/drm/card1/device/mem_info_vram_total"; onLoaded: vramTotal = parseInt(text()) }
+
+    // Every second: CPU + memory
     Timer
     {
         interval: 1000
@@ -61,6 +97,20 @@ Singleton
         {
             memFile.reload()
             statFile.reload()
+        }
+    }
+
+    // Every 2 seconds: temperatures + GPU
+    Timer
+    {
+        interval: 2000
+        running: true
+        repeat: true
+        onTriggered:
+        {
+            sensorsProc.running = true
+            gpuBusyFile.reload()
+            vramUsedFile.reload()
         }
     }
 }

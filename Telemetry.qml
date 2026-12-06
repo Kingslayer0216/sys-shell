@@ -1,56 +1,12 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
+// Only the display. All data comes from SystemStats and NetworkStats.
 Row
 {
     spacing: Theme.unit * 2
-    property int cpuTemp: 0
-    property int gpuTemp: 0
-    property int gpuLoad: 0
-    property real vramUsed: 0
-    property real vramTotal: 1
 
-    Process
-    {
-        id: sensorsProc
-        command: ["sensors", "-j"]
-        running: true
-
-        stdout: StdioCollector
-        {
-            onStreamFinished:
-            {
-                const data = JSON.parse(text)
-                for (const chip in data)
-                {
-                    if (chip.startsWith("k10temp"))
-                        cpuTemp = Math.round(data[chip]["Tctl"]["temp1_input"])
-                    if (chip.startsWith("amdgpu"))
-                        gpuTemp = Math.round(data[chip]["edge"]["temp1_input"])
-                }
-            }
-        }
-    }
-
-    FileView { id: gpuBusyFile; path: "/sys/class/drm/card1/device/gpu_busy_percent"; onLoaded: gpuLoad = parseInt(text()) }
-    FileView { id: vramUsedFile; path: "/sys/class/drm/card1/device/mem_info_vram_used"; onLoaded: vramUsed = parseInt(text()) }
-    FileView { id: vramTotalFile; path: "/sys/class/drm/card1/device/mem_info_vram_total"; onLoaded: vramTotal = parseInt(text()) }
-
-    Timer
-    {
-        interval: 2000
-        running: true
-        repeat: true
-        onTriggered:
-        {
-            sensorsProc.running = true
-            gpuBusyFile.reload()
-            vramUsedFile.reload()
-        }
-    }
-
-    // --- CPU load (from SystemStats) ---
+    // --- CPU: load + temp ---
     Row
     {
         spacing: Theme.unit / 2
@@ -83,15 +39,15 @@ Row
         }
         Text
         {
-            text: String(cpuTemp).padStart(3, "0") + "°C"
-            color: cpuTemp > 85 ? Theme.warn : cpuTemp > 70 ? Theme.active : Theme.text
+            text: String(SystemStats.cpuTemp).padStart(3, "0") + "°C"
+            color: SystemStats.cpuTemp > 85 ? Theme.warn : SystemStats.cpuTemp > 70 ? Theme.active : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
     }
 
-    // --- MEM (from SystemStats) ---
+    // --- MEM ---
     Row
     {
         spacing: Theme.unit / 2
@@ -124,7 +80,7 @@ Row
         }
     }
 
-    // --- GPU: temp, load, VRAM ---
+    // --- GPU: load + temp ---
     Row
     {
         spacing: Theme.unit / 2
@@ -149,16 +105,16 @@ Row
         }
         Text
         {
-            text: String(gpuLoad).padStart(3, "0") + "%"
-            color: gpuLoad > 90 ? Theme.warn : gpuLoad > 70 ? Theme.active : Theme.text
+            text: String(SystemStats.gpuLoad).padStart(3, "0") + "%"
+            color: SystemStats.gpuLoad > 90 ? Theme.warn : SystemStats.gpuLoad > 70 ? Theme.active : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
         Text
         {
-            text: String(gpuTemp).padStart(3, "0") + "°C"
-            color: gpuTemp > 90 ? Theme.warn : gpuTemp > 75 ? Theme.active : Theme.text
+            text: String(SystemStats.gpuTemp).padStart(3, "0") + "°C"
+            color: SystemStats.gpuTemp > 90 ? Theme.warn : SystemStats.gpuTemp > 75 ? Theme.active : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
@@ -181,17 +137,17 @@ Row
         }
         Text
         {
-            property int vramPct: Math.round(vramUsed / vramTotal * 100)
-            text: String(vramPct).padStart(3, "0") + "%"
-            color: vramPct > 90 ? Theme.warn : vramPct > 70 ? Theme.active : Theme.text
+            text: String(SystemStats.vram).padStart(3, "0") + "%"
+            color: SystemStats.vram > 90 ? Theme.warn : SystemStats.vram > 70 ? Theme.active : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
-        // --- Network ---
-        Network
-        {
-            anchors.verticalCenter: parent.verticalCenter
-        }
+    }
+
+    // --- Network ---
+    Network
+    {
+        anchors.verticalCenter: parent.verticalCenter
     }
 }

@@ -9,17 +9,38 @@ Row
     // Short names for the service values, so the code below stays readable
     property int cpu: SystemStats.cpu
     property int mem: SystemStats.mem
+    property int cpuTemp: SystemStats.cpuTemp
+    property int gpuTemp: SystemStats.gpuTemp
+    property string link: NetworkStats.quality
     property int vol: Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100)
 
-    property string level: (cpu > 90 || mem > 90) ? "WARNING" : (cpu > 70 || mem > 70) ? "CAUTION" : "NOMINAL"
-    property color levelColor: level === "WARNING" ? Theme.warn : level === "CAUTION" ? Theme.active : Theme.ok
-    property string cause:
+    // Everything that is critical right now
+    property var warnings:
     {
-        let parts = []
-        if (cpu > 70) parts.push("CPU")
-        if (mem > 70) parts.push("MEM")
-        return parts.join("+")
+        let w = []
+        if (cpu > 90) w.push("CPU")
+        if (mem > 90) w.push("MEM")
+        if (cpuTemp > 85) w.push("CPU TEMP")
+        if (gpuTemp > 90) w.push("GPU TEMP")
+        if (link === "BAD" || link === "DOWN") w.push("LINK")
+        return w
     }
+
+    // Everything that is getting high right now
+    property var cautions:
+    {
+        let c = []
+        if (cpu > 70) c.push("CPU")
+        if (mem > 70) c.push("MEM")
+        if (cpuTemp > 70) c.push("CPU TEMP")
+        if (gpuTemp > 75) c.push("GPU TEMP")
+        if (link === "SLOW") c.push("LINK")
+        return c
+    }
+
+    property string level: warnings.length > 0 ? "WARNING" : cautions.length > 0 ? "CAUTION" : "NOMINAL"
+    property color levelColor: level === "WARNING" ? Theme.warn : level === "CAUTION" ? Theme.active : Theme.ok
+    property string cause: (level === "WARNING" ? warnings : cautions).join("+")
 
     PwObjectTracker
     {
