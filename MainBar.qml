@@ -6,7 +6,8 @@ PanelWindow
 {
     id: bar
     property bool monitorOpen: false
-
+    property bool soundOpen: false
+    
     anchors
     {
         top: true
@@ -78,6 +79,7 @@ PanelWindow
         anchors.rightMargin: Theme.unit * 2
         anchors.verticalCenter: parent.verticalCenter
         onStatusClicked: bar.monitorOpen = !bar.monitorOpen
+        onVolClicked: bar.soundOpen = !bar.soundOpen
     }
 
     // --- Comms module: network + bluetooth ---
@@ -167,6 +169,22 @@ PanelWindow
             delegate: WorkspaceButton {}
         }
     }
+    // --- MONITOR popup ---
+    MonitorPanel
+    {
+        anchor.window: bar
+        anchor.rect.x: rightPanel.x + rightPanel.width - implicitWidth
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.monitorOpen
+    }
+    // --- SOUND popup ---
+    SoundPanel
+    {
+        anchor.window: bar
+        anchor.rect.x: rightPanel.x
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.soundOpen
+    }
 
     // --- Connecting lines ---
     Rectangle   // left → middle
@@ -195,12 +213,5 @@ PanelWindow
         height: 1
         color: Theme.line
     }
-    // --- MONITOR popup ---
-    MonitorPanel
-    {
-        anchor.window: bar
-        anchor.rect.x: rightPanel.x + rightPanel.width - implicitWidth
-        anchor.rect.y: bar.height + Theme.unit
-        visible: bar.monitorOpen
-    }
+    
 }
