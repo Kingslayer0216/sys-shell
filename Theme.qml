@@ -20,6 +20,7 @@ Singleton {
    // --- Fonts ---
     readonly property string font: "Share Tech Mono"
     readonly property string fontJp: "Noto Sans CJK JP"
+    readonly property string fontIcon: "JetBrainsMono Nerd Font"
     readonly property int fontSize: 12
 
     // --- Spacing ---

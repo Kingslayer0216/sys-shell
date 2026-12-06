@@ -102,6 +102,24 @@ PanelWindow
         onClicked: bar.commsOpen = !bar.commsOpen
     }
 
+    // --- Battery island ---
+    CutPanel
+    {
+        id: islandPanel
+        anchors.fill: island
+        anchors.margins: -Theme.unit
+        fill: Theme.bg
+        stroke: Theme.line
+    }
+
+    BatteryIsland
+    {
+        id: island
+        anchors.right: commsPanel.left
+        anchors.rightMargin: Theme.unit * 4
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
     // --- Middle module: target ---
     CutPanel
     {
@@ -207,14 +225,23 @@ PanelWindow
         color: Theme.line
     }
 
-    Rectangle   // middle → comms
-    {
-        anchors.left: centerPanel.right
-        anchors.right: commsPanel.left
-        anchors.verticalCenter: parent.verticalCenter
-        height: 1
-        color: Theme.line
-    }
+    Rectangle   // middle → island
+{
+    anchors.left: centerPanel.right
+    anchors.right: islandPanel.left
+    anchors.verticalCenter: parent.verticalCenter
+    height: 1
+    color: Theme.line
+}
+
+Rectangle   // island → comms
+{
+    anchors.left: islandPanel.right
+    anchors.right: commsPanel.left
+    anchors.verticalCenter: parent.verticalCenter
+    height: 1
+    color: Theme.line
+}
 
     Rectangle   // comms → right
     {
