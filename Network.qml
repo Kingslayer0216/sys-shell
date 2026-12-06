@@ -36,7 +36,7 @@ Row
 
     Text
     {
-        text: speedHover.containsMouse
+        text: speedHover.hovered
             ? "LINK " + NetworkStats.linkSpeed + "Mb"
             : "↓" + NetworkStats.formatSpeed(NetworkStats.rxSpeed).padStart(5)
               + " ↑" + NetworkStats.formatSpeed(NetworkStats.txSpeed).padStart(5)
@@ -44,29 +44,18 @@ Row
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         anchors.verticalCenter: parent.verticalCenter
-
-        MouseArea
-        {
-            id: speedHover
-            anchors.fill: parent
-            hoverEnabled: true
-        }
+        HoverHandler { id:speedHover }
+       
     }
 
     Text
     {
-        text: vpnHover.containsMouse && NetworkStats.vpn ? "VPN " + NetworkStats.vpnName : "VPN"
+        text: vpnHover.hovered && NetworkStats.vpn ? "VPN " + NetworkStats.vpnName : "VPN"
         color: NetworkStats.vpn ? Theme.info : Theme.line
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         anchors.verticalCenter: parent.verticalCenter
-
-        MouseArea
-        {
-            id: vpnHover
-            anchors.fill: parent
-            hoverEnabled: true
-        }
+        HoverHandler { id: vpnHover }
     }
     // --- Link quality ---
     Text

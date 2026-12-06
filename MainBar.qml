@@ -7,7 +7,8 @@ PanelWindow
     id: bar
     property bool monitorOpen: false
     property bool soundOpen: false
-    
+    property bool commsOpen: false
+
     anchors
     {
         top: true
@@ -98,6 +99,7 @@ PanelWindow
         anchors.right: rightPanel.left
         anchors.rightMargin: Theme.unit * 4
         anchors.verticalCenter: parent.verticalCenter
+        onClicked: bar.commsOpen = !bar.commsOpen
     }
 
     // --- Middle module: target ---
@@ -184,6 +186,15 @@ PanelWindow
         anchor.rect.x: rightPanel.x
         anchor.rect.y: bar.height + Theme.unit
         visible: bar.soundOpen
+    }
+
+    // --- COMMS popup ---
+    CommsPanel
+    {
+        anchor.window: bar
+        anchor.rect.x: commsPanel.x
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.commsOpen
     }
 
     // --- Connecting lines ---
