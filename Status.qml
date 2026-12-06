@@ -150,8 +150,8 @@ Row
             SequentialAnimation on opacity
             {
                 loops: Animation.Infinite
-                NumberAnimation { to: 0.2; duration: 600 }
-                NumberAnimation { to: 1.0; duration: 600 }
+                NumberAnimation { to: 0.2; duration: level === "WARNING" ? 200 : 600 }
+                NumberAnimation { to: 1.0; duration: level === "WARNING" ? 200 : 600 }
             }
         }
         
