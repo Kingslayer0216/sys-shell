@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Bluetooth
 
 // Battery levels of wireless devices (2.4 GHz dongles). Only data, nothing visible.
 Singleton
@@ -15,6 +16,38 @@ Singleton
     property bool mouseOn: false
     property int mouseBattery: 0
     property bool mouseCharging: false
+
+    // --- All connected devices, in one list ---
+    property var devices:
+    {
+        let list = []
+
+        if (headsetOn)
+            list.push({ name: "G535", type: "headset", battery: headsetBattery,
+                        charging: headsetCharging, source: "headsetcontrol" })
+
+        if (mouseOn)
+            list.push({ name: "AEROX 9", type: "mouse", battery: mouseBattery,
+                        charging: mouseCharging, source: "rivalcfg" })
+        or (const d of Bluetooth.devices.values)
+        {
+            if (!d.connected || !d.batteryAvailable) continue
+            list.push({ name: d.name, type: typeFor(d.name, d.icon), battery: Math.round(d.battery * 100),
+            charging: false, source: "bluetooth" })
+        }
+
+        return list
+    }
+    // Guesses a device type from its name (and Bluetooth icon name)
+    function typeFor(name, icon)
+    {
+        const s = (name + " " + (icon ?? "")).toLowerCase()
+        if (/buds|earbud|headset|headphone|audio/.test(s)) return "headset"
+        if (/mouse/.test(s)) return "mouse"
+        if (/keyboard/.test(s)) return "keyboard"
+        if (/controller|gamepad|gaming|dualsense|xbox/.test(s)) return "controller"
+        return "other"
+    }
 
     Process
     {

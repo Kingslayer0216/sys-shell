@@ -124,7 +124,7 @@ PopupWindow
             {
                 required property var modelData
                 width: parent.width
-                label: modelData.name + (modelData.charging ? " ⚡" : "")
+                label: modelData.name.toUpperCase() + (modelData.charging ? " ⚡" : "")
                 value: modelData.battery
                 lowIsBad: true
             }
