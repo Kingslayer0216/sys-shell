@@ -125,12 +125,7 @@ Row
             anchors.verticalCenter: parent.verticalCenter
         }
     }
-        // --- NET ---
-        Network
-        {
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
+       
     // --- STATUS ---
     Row
     {
