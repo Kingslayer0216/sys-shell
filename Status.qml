@@ -4,7 +4,12 @@ import Quickshell.Services.Pipewire
 
 Row
 {
+    id: root
     spacing: Theme.unit * 2
+
+    // Sent when VOL or STATUS is clicked. MainBar decides what opens.
+    signal volClicked()
+    signal statusClicked()
 
     // Short names for the service values, so the code below stays readable
     property int cpu: SystemStats.cpu
@@ -79,6 +84,9 @@ Row
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
+        // Handlers are invisible, so the Row doesn't try to place them
+        TapHandler { onTapped: root.volClicked() }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
 
     // --- CPU (only when there is no telemetry screen, e.g. on the laptop) ---
@@ -185,5 +193,8 @@ Row
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
+        // Handlers are invisible, so the Row doesn't try to place them
+        TapHandler { onTapped: root.statusClicked() }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
 }

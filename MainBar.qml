@@ -77,13 +77,7 @@ PanelWindow
         anchors.right: clockLabel.left
         anchors.rightMargin: Theme.unit * 2
         anchors.verticalCenter: parent.verticalCenter
-    }
-
-    MouseArea
-    {
-        anchors.fill: rightPanel
-        cursorShape: Qt.PointingHandCursor
-        onClicked: bar.monitorOpen = !bar.monitorOpen
+        onStatusClicked: bar.monitorOpen = !bar.monitorOpen
     }
 
     // --- Comms module: network + bluetooth ---
