@@ -20,14 +20,9 @@ PanelWindow
         stroke: Theme.line
     }
 
-    Text
+    Telemetry
     {
-        id: label
-        text: "TELEMETRY // 計測"
-        color: Theme.info
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
-        font.letterSpacing: 2
-        anchors.centerIn: parent
+       id: label
+       anchors.centerIn: parent
     }
 }
