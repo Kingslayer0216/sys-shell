@@ -21,7 +21,7 @@ PopupWindow
 
     Text
     {
-        id : header
+        id: header
         text: "MONITOR // 監視"
         color: Theme.active
         font.family: Theme.font
@@ -63,38 +63,13 @@ PopupWindow
                 { name: "PERF", profile: PowerProfile.Performance }
             ]
 
-            delegate: Item
+            delegate: CutButton
             {
                 required property var modelData
-                property bool selected: PowerProfiles.profile === modelData.profile
-
-                width: Theme.unit * 7
-                height: Theme.unit * 3
-
-                CutPanel
-                {
-                    anchors.fill: parent
-                    fill: parent.selected ? Theme.active : Theme.panel
-                    stroke: Theme.line
-                    cut: 5
-                }
-
-                Text
-                {
-                    anchors.centerIn: parent
-                    text: modelData.name
-                    color: parent.selected ? Theme.bg : Theme.text
-                    font.family: Theme.font
-                    font.pixelSize: Theme.fontSize
-                }
-
-                MouseArea
-                {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: PowerProfiles.profile = modelData.profile
-                }
+                text: modelData.name
+                selected: PowerProfiles.profile === modelData.profile
+                onClicked: PowerProfiles.profile = modelData.profile
             }
         }
-}
+    }
 }

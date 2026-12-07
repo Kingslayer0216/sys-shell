@@ -118,34 +118,12 @@ PopupWindow
         {
             spacing: Theme.unit
 
-            Item
+            CutButton
             {
-                width: Theme.unit * 8
-                height: Theme.unit * 3
-
-                CutPanel
-                {
-                    anchors.fill: parent
-                    fill: audio?.muted ? Theme.warn : Theme.panel
-                    stroke: Theme.line
-                    cut: 5
-                }
-
-                Text
-                {
-                    anchors.centerIn: parent
-                    text: "MUTE"
-                    color: audio?.muted ? Theme.bg : Theme.text
-                    font.family: Theme.font
-                    font.pixelSize: Theme.fontSize
-                }
-
-                MouseArea
-                {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: if (audio) audio.muted = !audio.muted
-                }
+                text: "MUTE"
+                selected: audio?.muted ?? false
+                accent: Theme.warn                  // red when muted
+                onClicked: if (audio) audio.muted = !audio.muted
             }
 
             Text
