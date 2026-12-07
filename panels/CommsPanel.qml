@@ -115,7 +115,7 @@ PopupWindow
                     }
                     Text
                     {
-                        text: "BT"
+                        text: "BT" + (DeviceStats.btVersions[modelData.address] ? " " + DeviceStats.btVersions[modelData.address] : "")
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize

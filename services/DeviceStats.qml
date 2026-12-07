@@ -96,6 +96,43 @@ Singleton
     {
     headsetProc.running = true
     mouseProc.running = true
+    checkBtVersions()
+    }
+        // --- BT versions: address → "5.4", asked once per device ---
+    property var btVersions: ({})
+
+    Process
+    {
+        id: btInfoProc
+        property string address: ""
+        onExited: checkBtVersions()     // check the next device, if any
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                const match = text.match(/LMP Version: ([\d.]+)/)
+                // Make a copy, change it, and put it back
+                const copy = Object.assign({}, btVersions)
+                copy[btInfoProc.address] = match ? match[1] : ""
+                btVersions = copy
+            }
+        }
+    }
+
+    // Finds one connected device we haven't asked yet, and asks it
+    function checkBtVersions()
+    {
+        if (btInfoProc.running) return
+        for (const d of Bluetooth.devices.values)
+        {
+            if (d.connected && !(d.address in btVersions))
+            {
+                btInfoProc.address = d.address
+                btInfoProc.command = ["hcitool", "info", d.address]
+                btInfoProc.running = true
+                return
+            }
+        }
     }
 
     // Batteries change slowly: every 30 seconds is plenty
@@ -104,10 +141,7 @@ Singleton
         interval: 30000
         running: true
         repeat: true
-        onTriggered:
-        {
-            headsetProc.running = true
-            mouseProc.running = true
-        }
+        triggeredOnStart: true
+        onTriggered: refresh()
     }
 }
