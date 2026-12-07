@@ -9,6 +9,8 @@ Row
 {
     spacing: Theme.unit / 2
 
+    property bool compact: false
+
     KanjiLabel { text: "通信"; anchors.verticalCenter: parent.verticalCenter }
 
     Text
@@ -31,6 +33,7 @@ Row
 
     Text
     {
+        visible: !compact
         text: speedHover.hovered
             ? "LINK " + NetworkStats.linkSpeed + "Mb"
             : "↓" + NetworkStats.formatSpeed(NetworkStats.rxSpeed).padStart(5)

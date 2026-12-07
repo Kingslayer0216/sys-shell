@@ -13,6 +13,7 @@ Row
 
     Network
     {
+        compact: Config.hasTelemetryScreen
         anchors.verticalCenter: parent.verticalCenter
     }
 }
