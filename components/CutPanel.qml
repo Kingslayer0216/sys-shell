@@ -3,22 +3,22 @@ import QtQuick
 import Quickshell
 import QtQuick.Shapes
 
-Shape  
-{   
+Shape
+{
     id: root
-    width:40
+    width: 40
     height: 20
     property color fill: Theme.active
     property color stroke: Theme.line
     property int cut: 5
-    
-    ShapePath 
+
+    ShapePath
     {
         fillColor: root.fill
         strokeColor: root.stroke
         strokeWidth: 1
         startX: root.cut; startY: 0        // start: top, after the cut
-        PathLine { x:root.width; y: 0 }    // top-right corner
+        PathLine { x: root.width; y: 0 }    // top-right corner
         PathLine { x: root.width; y: root.height - root.cut }   // down the right side
         PathLine { x: root.width - root.cut; y: root.height }   // diagonal cut, bottom-right
         PathLine { x: 0; y: root.height }    // bottom-left corner

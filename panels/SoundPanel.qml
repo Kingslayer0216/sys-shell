@@ -56,7 +56,7 @@ PopupWindow
                 : vol > 0.9 ? Theme.warn
                 : vol > 0.6 ? Theme.active
                 : Theme.info
-                
+
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
             }

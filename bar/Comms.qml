@@ -4,7 +4,7 @@ import qs
 
 Row
 {
-    id:root
+    id: root
     spacing: Theme.unit * 2
     signal clicked()
 

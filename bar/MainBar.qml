@@ -11,7 +11,8 @@ PanelWindow
     property bool monitorOpen: false
     property bool soundOpen: false
     property bool commsOpen: false
-    property bool powerOpen: false 
+    property bool powerOpen: false
+
     anchors
     {
         top: true
@@ -117,7 +118,7 @@ PanelWindow
         anchors.right: commsPanel.left
         anchors.rightMargin: Theme.unit * 4
         anchors.verticalCenter: parent.verticalCenter
-        
+
         onClicked: bar.powerOpen = !bar.powerOpen
     }
 
@@ -229,22 +230,22 @@ PanelWindow
     }
 
     Rectangle   // middle → island
-{
-    anchors.left: centerPanel.right
-    anchors.right: islandPanel.left
-    anchors.verticalCenter: parent.verticalCenter
-    height: 1
-    color: Theme.line
-}
+    {
+        anchors.left: centerPanel.right
+        anchors.right: islandPanel.left
+        anchors.verticalCenter: parent.verticalCenter
+        height: 1
+        color: Theme.line
+    }
 
-Rectangle   // island → comms
-{
-    anchors.left: islandPanel.right
-    anchors.right: commsPanel.left
-    anchors.verticalCenter: parent.verticalCenter
-    height: 1
-    color: Theme.line
-}
+    Rectangle   // island → comms
+    {
+        anchors.left: islandPanel.right
+        anchors.right: commsPanel.left
+        anchors.verticalCenter: parent.verticalCenter
+        height: 1
+        color: Theme.line
+    }
 
     Rectangle   // comms → right
     {
@@ -254,5 +255,5 @@ Rectangle   // island → comms
         height: 1
         color: Theme.line
     }
-    
+
 }

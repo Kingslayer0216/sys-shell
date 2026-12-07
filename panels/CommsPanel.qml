@@ -8,7 +8,7 @@ import qs
 PopupWindow
 {
     id: root
-    
+
     property var adapter: Bluetooth.defaultAdapter
     property int tab: 0         // 0 = BT, 1 = 2.4G, 2 = WIFI
     onVisibleChanged: if (visible) DeviceStats.refresh()

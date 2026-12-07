@@ -42,7 +42,7 @@ Item
 
     // The empty track
     Rectangle
-    { 
+    {
         id: track
         anchors.left: parent.left
         anchors.right: parent.right

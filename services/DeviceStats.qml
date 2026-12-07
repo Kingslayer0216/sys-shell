@@ -4,7 +4,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 
-// Battery levels of wireless devices (2.4 GHz dongles). Only data, nothing visible.
+// Wireless devices: 2.4 GHz dongles (G535, Aerox 9) and connected Bluetooth devices.
+// Battery levels, BT versions and battery history. Only data, nothing visible.
 Singleton
 {
     // --- G535 headset ---
@@ -93,12 +94,15 @@ Singleton
             }
         }
     }
+
+    // Asks every source for fresh numbers (timer + when a panel opens)
     function refresh()
     {
-    headsetProc.running = true
-    mouseProc.running = true
-    checkBtVersions()
+        headsetProc.running = true
+        mouseProc.running = true
+        checkBtVersions()
     }
+
         // --- BT versions: address → "5.4", asked once per device ---
     property var btVersions: ({})
 

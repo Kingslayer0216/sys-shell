@@ -39,8 +39,7 @@ Row
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         anchors.verticalCenter: parent.verticalCenter
-        HoverHandler { id:speedHover }
-       
+        HoverHandler { id: speedHover }
     }
 
     Text

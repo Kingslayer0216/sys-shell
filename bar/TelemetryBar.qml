@@ -24,7 +24,7 @@ PanelWindow
 
     Telemetry
     {
-       id: label
-       anchors.centerIn: parent
+        id: label
+        anchors.centerIn: parent
     }
 }

@@ -12,7 +12,6 @@ Row
     TapHandler { onTapped: root.clicked() }
     HoverHandler { cursorShape: Qt.PointingHandCursor }
 
-    
     spacing: Theme.unit * 1.5
 
     // Picks an icon character for each device type
@@ -42,7 +41,7 @@ Row
 
             Text
             {
-                text: iconFor(modelData.type)
+                text: root.iconFor(modelData.type)
                 color: parent.levelColor
                 font.family: Theme.fontIcon
                 font.pixelSize: Theme.fontSize + 2
