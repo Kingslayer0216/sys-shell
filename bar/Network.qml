@@ -47,6 +47,7 @@ Row
 
     Text
     {
+        visible: !compact
         text: vpnHover.hovered && NetworkStats.vpn ? "VPN " + NetworkStats.vpnName : "VPN"
         color: NetworkStats.vpn ? Theme.info : Theme.line
         font.family: Theme.font
