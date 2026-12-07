@@ -21,6 +21,7 @@ Row
         if (type === "mouse") return "\u{F037D}"        // mouse
         if (type === "keyboard") return "\u{F030C}"     // keyboard
         if (type === "controller") return "\u{F0297}"   // gamepad
+        if (type === "phone") return "\u{F011C}"        // cellphone
         if (type === "laptop") return "\u{F0322}"       // laptop
         return "\u{F0FB0}"                              // generic device
     }

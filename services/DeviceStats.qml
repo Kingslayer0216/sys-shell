@@ -43,6 +43,7 @@ Singleton
     {
         const s = (name + " " + (icon ?? "")).toLowerCase()
         if (/buds|earbud|headset|headphone|audio/.test(s)) return "headset"
+        if (/phone/.test(s)) return "phone"
         if (/mouse/.test(s)) return "mouse"
         if (/keyboard/.test(s)) return "keyboard"
         if (/controller|gamepad|gaming|dualsense|xbox/.test(s)) return "controller"
