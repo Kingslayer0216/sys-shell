@@ -99,11 +99,18 @@ PopupWindow
 
                 // Click anywhere on the row to connect / disconnect
                 TapHandler { onTapped: modelData.connected ? modelData.disconnect() : modelData.connect() }
-                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
 
                 Text
                 {
-                    text: (modelData.connected ? "▶ " : "  ") + modelData.name.toUpperCase()
+                    ScrollText
+                    {
+                        width: Theme.unit * 14
+                        text: (modelData.connected ? "▶ " : "  ") + modelData.name.toUpperCase()
+                        color: modelData.connected ? Theme.info : Theme.text
+                        scrolling: rowHover.hovered
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                     width: Theme.unit * 14
                     elide: Text.ElideRight
                     color: modelData.connected ? Theme.info : Theme.text
