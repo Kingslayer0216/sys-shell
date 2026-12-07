@@ -11,8 +11,11 @@ PopupWindow
 
     property var adapter: Bluetooth.defaultAdapter
     property int tab: 0         // 0 = BT, 1 = 2.4G, 2 = WIFI
-    onVisibleChanged: if (visible) DeviceStats.refresh()
-
+        onVisibleChanged:
+    {
+        if (visible) DeviceStats.refresh()
+        else if (adapter) adapter.discovering = false      // stop scanning when closed
+    }
     implicitWidth: 300
     implicitHeight: content.height + Theme.unit * 4
     color: "transparent"
@@ -76,6 +79,7 @@ PopupWindow
                 }
                 CutButton
                 {
+                    id: scanButton
                     visible: root.adapter?.enabled ?? false      // only when BT is on
                     text: root.adapter?.discovering ? "SCANNING" : "SCAN"
                     selectedText: Theme.bg
@@ -88,7 +92,7 @@ PopupWindow
                         loops: Animation.Infinite
                         NumberAnimation { to: 0.5; duration: 500 }
                         NumberAnimation { to: 1.0; duration: 500 }
-                        onStopped: parent.opacity = 1         // back to full when it stops
+                        onStopped: scanButton.opacity = 1     // back to full when it stops
                     }
                 }
             }
@@ -139,9 +143,14 @@ PopupWindow
                     Text
                     {
                         id: statusText
-                        text: modelData.state === BluetoothDeviceState.Connecting ? "LINKING…"
-                            : modelData.state === BluetoothDeviceState.Disconnecting ? "UNLINKING…"
-                            : "BT" + (DeviceStats.btVersions[modelData.address] ? " " + DeviceStats.btVersions[modelData.address] : "")
+                        text:
+                        {
+                            if (modelData.state === BluetoothDeviceState.Connecting) return "LINKING…"
+                            if (modelData.state === BluetoothDeviceState.Disconnecting) return "UNLINKING…"
+                            const v = DeviceStats.btVersions[modelData.address]
+                            if (v === "LE") return "BLE"
+                            return v ? "BT " + v : "BT"
+                        }
                         color: busy ? Theme.active : Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize
@@ -163,6 +172,45 @@ PopupWindow
                         visible: modelData.connected && modelData.batteryAvailable
                         value: parent.battery
                         color: parent.levelColor
+                    }
+                }
+            }
+                        // --- New devices found while scanning ---
+            KanjiLabel
+            {
+                visible: root.adapter?.discovering ?? false
+                text: "FOUND // 発見"
+                color: Theme.dim
+            }
+
+            Repeater
+            {
+                // Only devices with a real name: scanning also finds lots of nameless BLE junk
+                model: Bluetooth.devices.values.filter(d => !d.paired && d.deviceName)
+
+                delegate: Row
+                {
+                    required property var modelData
+                    spacing: Theme.unit
+
+                    TapHandler { onTapped: if (!modelData.pairing) modelData.pair() }
+                    HoverHandler { id: foundHover; cursorShape: Qt.PointingHandCursor }
+
+                    ScrollText
+                    {
+                        width: Theme.unit * 14
+                        text: "+ " + modelData.name.toUpperCase()
+                        color: Theme.text
+                        scrolling: foundHover.hovered
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Text
+                    {
+                        text: modelData.pairing ? "PAIRING…" : "PAIR"
+                        color: modelData.pairing ? Theme.active : Theme.dim
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                        anchors.verticalCenter: parent.verticalCenter
                     }
                 }
             }

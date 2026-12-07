@@ -105,7 +105,6 @@ Singleton
 
         // --- BT versions: address → "5.4", asked once per device ---
     property var btVersions: ({})
-    property bool btLastOk: false       // did the last hcitool call work?
 
         // Re-check whenever a BT device connects or disconnects,
         // after a short wait so the new connection can settle
@@ -123,20 +122,16 @@ Singleton
     {
         id: btInfoProc
         property string address: ""
-        // Only move on to the next device if this one worked.
-        // A failed device gets another try at the next refresh.
-        onExited: if (btLastOk) checkBtVersions()
+        onExited: checkBtVersions()     // check the next device, if any
         stdout: StdioCollector
         {
             onStreamFinished:
             {
                 const match = text.match(/LMP Version: ([\d.]+)/)
-                btLastOk = match !== null
-                if (!match) return          // failed: don't store anything
-
-                // Make a copy, change it, and put it back
+                // Make a copy, change it, and put it back.
+                // No answer from a connected device = most likely BLE
                 const copy = Object.assign({}, btVersions)
-                copy[btInfoProc.address] = match[1]
+                copy[btInfoProc.address] = match ? match[1] : "LE"
                 btVersions = copy
             }
         }
