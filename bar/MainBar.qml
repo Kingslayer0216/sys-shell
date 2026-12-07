@@ -63,17 +63,13 @@ PanelWindow
         }
     }
 
-    Text
+    KanjiLabel
     {
         id: clockLabel
         text: "時刻"
-        color: Theme.kanji
-        font.family: Theme.fontJp
-        font.pixelSize: Theme.fontSize - 2
         anchors.right: clockText.left
         anchors.rightMargin: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: Theme.kanjiOffset
     }
 
     Status
@@ -178,15 +174,7 @@ PanelWindow
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        Text
-        {
-            text: "作業"
-            color: Theme.kanji
-            font.family: Theme.fontJp
-            font.pixelSize: Theme.fontSize - 2
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Theme.kanjiOffset
-        }
+        KanjiLabel { text: "作業"; anchors.verticalCenter: parent.verticalCenter }
 
         Repeater
         {

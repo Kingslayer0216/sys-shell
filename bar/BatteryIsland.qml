@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.services
+import qs.components
 import qs
 
 Row
@@ -26,15 +27,7 @@ Row
         return "\u{F0FB0}"                              // generic device
     }
 
-    Text
-    {
-        text: "電源"
-        color: Theme.kanji
-        font.family: Theme.fontJp
-        font.pixelSize: Theme.fontSize - 2
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: Theme.kanjiOffset
-    }
+    KanjiLabel { text: "電源"; anchors.verticalCenter: parent.verticalCenter }
 
     Repeater
     {

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.services
+import qs.components
 import qs
 
 Row
@@ -61,15 +62,7 @@ Row
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
-        Text
-        {
-            text: "音量"
-            color: Theme.kanji
-            font.family: Theme.fontJp
-            font.pixelSize: Theme.fontSize - 2
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Theme.kanjiOffset
-        }
+        KanjiLabel { text: "音量"; anchors.verticalCenter: parent.verticalCenter }
         Text
         {
             text: "VOL"
@@ -98,15 +91,7 @@ Row
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
-        Text
-        {
-            text: "処理"
-            color: Theme.kanji
-            font.family: Theme.fontJp
-            font.pixelSize: Theme.fontSize - 2
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Theme.kanjiOffset
-        }
+        KanjiLabel { text: "処理"; anchors.verticalCenter: parent.verticalCenter }
         Text
         {
             text: "CPU"
@@ -132,15 +117,7 @@ Row
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
-        Text
-        {
-            text: "記憶"
-            color: Theme.kanji
-            font.family: Theme.fontJp
-            font.pixelSize: Theme.fontSize - 2
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Theme.kanjiOffset
-        }
+        KanjiLabel { text: "記憶"; anchors.verticalCenter: parent.verticalCenter }
         Text
         {
             text: "MEM"
@@ -165,15 +142,7 @@ Row
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
-        Text
-        {
-            text: "状態"
-            color: Theme.kanji
-            font.family: Theme.fontJp
-            font.pixelSize: Theme.fontSize - 2
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Theme.kanjiOffset
-        }
+        KanjiLabel { text: "状態"; anchors.verticalCenter: parent.verticalCenter }
         Rectangle
         {
             width: 6

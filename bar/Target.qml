@@ -1,21 +1,14 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.components
 import qs
 
 Row
 {
     spacing: Theme.unit / 2
 
-    Text
-    {
-        text: "目標"
-        color: Theme.kanji
-        font.family: Theme.fontJp
-        font.pixelSize: Theme.fontSize - 2
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: Theme.kanjiOffset
-    }
+    KanjiLabel { text: "目標"; anchors.verticalCenter: parent.verticalCenter }
     Text
     {
         text: "TGT //"

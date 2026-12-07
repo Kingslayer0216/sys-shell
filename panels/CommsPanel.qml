@@ -68,14 +68,11 @@ PopupWindow
                     selected: root.adapter?.enabled ?? false
                     onClicked: if (root.adapter) root.adapter.enabled = !root.adapter.enabled
                 }
-                Text
+                KanjiLabel
                 {
                     text: "無線"
                     color: root.adapter?.enabled ? Theme.kanji : Theme.line
-                    font.family: Theme.fontJp
-                    font.pixelSize: Theme.fontSize - 2
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: Theme.kanjiOffset
                 }
             }
 

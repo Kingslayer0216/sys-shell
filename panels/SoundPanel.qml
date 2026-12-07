@@ -128,14 +128,11 @@ PopupWindow
                 onClicked: if (audio) audio.muted = !audio.muted
             }
 
-            Text
+            KanjiLabel
             {
                 text: audio?.muted ? "消音" : "出力"
                 color: audio?.muted ? Theme.warn : Theme.kanji
-                font.family: Theme.fontJp
-                font.pixelSize: Theme.fontSize - 2
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Theme.kanjiOffset
             }
         }
         // --- Output devices ---

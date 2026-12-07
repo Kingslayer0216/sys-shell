@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.services
+import qs.components
 import qs
 
 // Only the display. All data comes from NetworkStats.
@@ -8,15 +9,7 @@ Row
 {
     spacing: Theme.unit / 2
 
-    Text
-    {
-        text: "通信"
-        color: Theme.kanji
-        font.family: Theme.fontJp
-        font.pixelSize: Theme.fontSize - 2
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: Theme.kanjiOffset
-    }
+    KanjiLabel { text: "通信"; anchors.verticalCenter: parent.verticalCenter }
 
     Text
     {
