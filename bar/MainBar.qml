@@ -11,7 +11,7 @@ PanelWindow
     property bool monitorOpen: false
     property bool soundOpen: false
     property bool commsOpen: false
-
+    property bool powerOpen: false 
     anchors
     {
         top: true
@@ -28,7 +28,7 @@ PanelWindow
         precision: SystemClock.Seconds
     }
 
-    // --- Right module: readouts + clock ---
+        // --- Right module: readouts + clock ---
     CutPanel
     {
         id: rightPanel
@@ -86,7 +86,7 @@ PanelWindow
         onVolClicked: bar.soundOpen = !bar.soundOpen
     }
 
-    // --- Comms module: network + bluetooth ---
+        // --- Comms module: network + bluetooth ---
     CutPanel
     {
         id: commsPanel
@@ -105,7 +105,7 @@ PanelWindow
         onClicked: bar.commsOpen = !bar.commsOpen
     }
 
-    // --- Battery island ---
+        // --- Battery island ---
     CutPanel
     {
         id: islandPanel
@@ -122,10 +122,10 @@ PanelWindow
         anchors.rightMargin: Theme.unit * 4
         anchors.verticalCenter: parent.verticalCenter
         
-        onClicked: bar.commsOpen = !bar.commsOpen
+        onClicked: bar.powerOpen = !bar.powerOpen
     }
 
-    // --- Middle module: target ---
+        // --- Middle module: target ---
     CutPanel
     {
         id: centerPanel
@@ -141,7 +141,7 @@ PanelWindow
         anchors.centerIn: parent
     }
 
-    // --- Left module: workspaces ---
+        // --- Left module: workspaces ---
     CutPanel
     {
         id: leftPanel
@@ -194,7 +194,8 @@ PanelWindow
             delegate: WorkspaceButton {}
         }
     }
-    // --- MONITOR popup ---
+
+        // --- MONITOR popup ---
     MonitorPanel
     {
         anchor.window: bar
@@ -211,13 +212,22 @@ PanelWindow
         visible: bar.soundOpen
     }
 
-    // --- COMMS popup ---
+        // --- COMMS popup ---
     CommsPanel
     {
         anchor.window: bar
         anchor.rect.x: commsPanel.x
         anchor.rect.y: bar.height + Theme.unit
         visible: bar.commsOpen
+    }
+
+        // --- POWER popup ---
+    PowerPanel
+    {
+        anchor.window: bar
+        anchor.rect.x: islandPanel.x
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.powerOpen
     }
 
     // --- Connecting lines ---
