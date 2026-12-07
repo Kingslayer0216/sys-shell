@@ -75,9 +75,12 @@ Singleton
                 for (const chip in data)
                 {
                     if (chip.startsWith("k10temp"))
-                        cpuTemp = Math.round(data[chip]["Tctl"]["temp1_input"])
+                        cpuTemp = Math.round(data[chip]["Tctl"]?.["temp1_input"] ?? cpuTemp)
+                        // --- LAPTOP: Intel CPU temp (untested) ---
+                    if (chip.startsWith("coretemp"))
+                        cpuTemp = Math.round(data[chip]["Package id 0"]?.["temp1_input"] ?? cpuTemp)
                     if (chip.startsWith("amdgpu"))
-                        gpuTemp = Math.round(data[chip]["edge"]["temp1_input"])
+                        gpuTemp = Math.round(data[chip]["edge"]?.["temp1_input"] ?? gpuTemp)
                 }
             }
         }
