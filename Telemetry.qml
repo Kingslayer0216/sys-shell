@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import qs.services
 
 // Only the display. All data comes from SystemStats and NetworkStats.
 Row
