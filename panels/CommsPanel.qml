@@ -88,48 +88,101 @@ PopupWindow
         {
             model: Bluetooth.devices.values.filter(d => d.paired)
 
-            delegate: Text
+            delegate: Row
             {
                 required property var modelData
+                property int battery: Math.round(modelData.battery * 100)
+                property color levelColor: battery < 15 ? Theme.warn
+                                         : battery < 30 ? Theme.active
+                                         : Theme.ok
+                spacing: Theme.unit
 
-                width: parent.width
-                text: (modelData.connected ? "▶ " : "  ")
-                    + modelData.name
-                    + (modelData.batteryAvailable ? "  " + Math.round(modelData.battery * 100) + "%" : "")
-                color: modelData.connected ? Theme.info : Theme.text
-                elide: Text.ElideRight
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSize
+                // Click anywhere on the row to connect / disconnect
+                TapHandler { onTapped: modelData.connected ? modelData.disconnect() : modelData.connect() }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
 
-                MouseArea
+                Text
                 {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: modelData.connected ? modelData.disconnect() : modelData.connect()
+                    text: (modelData.connected ? "▶ " : "  ") + modelData.name.toUpperCase()
+                    width: Theme.unit * 14
+                    elide: Text.ElideRight
+                    color: modelData.connected ? Theme.info : Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text
+                {
+                    text: "BT"
+                    color: Theme.dim
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                RingGauge
+                {
+                    visible: modelData.connected && modelData.batteryAvailable
+                    value: parent.battery
+                    color: parent.levelColor
                 }
             }
         }
-        // --- Wireless devices (2.4 GHz) ---
+            // --- Wireless devices (2.4 GHz) ---
         Text
         {
-            text: "DEVICES // 機器"
+            text: "2.4G // 機器"
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
-            visible: DeviceStats.devices.length > 0
+            visible: dongleRepeater.count > 0
         }
 
         Repeater
         {
-            model: DeviceStats.devices
+            id: dongleRepeater
+            // BT devices are already in the list above, so skip them here
+           
+            model: DeviceStats.devices.filter(d => d.source !== "bluetooth")
 
-            delegate: Gauge
+             delegate: Row
             {
                 required property var modelData
-                width: parent.width
-                label: modelData.name.toUpperCase() + (modelData.charging ? " ⚡" : "")
-                value: modelData.battery
-                lowIsBad: true
+                property color levelColor: modelData.battery < 15 ? Theme.warn
+                                         : modelData.battery < 30 ? Theme.active
+                                         : Theme.ok
+                spacing: Theme.unit
+
+                Text
+                {
+                    text: "▶ " + modelData.name.toUpperCase()
+                    width: Theme.unit * 14      // fixed width, so the columns line up
+                    elide: Text.ElideRight
+                    color: Theme.info
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text
+                {
+                    text: "2.4G"
+                    color: Theme.dim
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                RingGauge
+                {
+                    value: modelData.battery
+                    color: parent.levelColor
+                }
+                Text
+                {
+                    visible: modelData.charging
+                    text: "⚡"
+                    color: Theme.ok
+                    font.pixelSize: Theme.fontSize
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
     }
