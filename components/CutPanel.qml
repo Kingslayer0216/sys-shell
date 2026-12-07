@@ -1,3 +1,4 @@
+import qs
 import QtQuick
 import Quickshell
 import QtQuick.Shapes
