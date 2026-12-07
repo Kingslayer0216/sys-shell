@@ -47,6 +47,12 @@ Row
                 font.pixelSize: Theme.fontSize + 2
                 anchors.verticalCenter: parent.verticalCenter
             }
+            SegmentBar
+            {
+                value: modelData.battery
+                color: parent.levelColor
+                anchors.verticalCenter: parent.verticalCenter
+            }
             Text
             {
                 text: String(modelData.battery).padStart(3, "0") + "%"
