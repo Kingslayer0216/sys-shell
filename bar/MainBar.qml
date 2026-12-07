@@ -139,49 +139,13 @@ PanelWindow
     }
 
         // --- Left module: workspaces ---
-    CutPanel
+    WorkspaceModule
     {
         id: leftPanel
-        anchors.fill: workspaceRow
-        anchors.margins: -Theme.unit
-        fill: Theme.bg
-        stroke: Theme.line
-    }
-
-    Rectangle
-    {
-        anchors.left: leftPanel.left
-        anchors.bottom: leftPanel.bottom
-        width: 40
-        height: 2
-        color: Theme.active
-    }
-
-    Row
-    {
-        id: workspaceRow
-        spacing: Theme.unit
+        barScreen: bar.screen
         anchors.left: parent.left
-        anchors.leftMargin: Theme.unit * 2
+        anchors.leftMargin: Theme.unit
         anchors.verticalCenter: parent.verticalCenter
-
-        Text
-        {
-            text: "SYS//HYPR-01"
-            color: Theme.active
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            font.letterSpacing: 2
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
-        KanjiLabel { text: "作業"; anchors.verticalCenter: parent.verticalCenter }
-
-        Repeater
-        {
-            model: Hyprland.workspaces
-            delegate: WorkspaceButton {}
-        }
     }
 
         // --- MONITOR popup ---

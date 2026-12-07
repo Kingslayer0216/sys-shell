@@ -5,6 +5,7 @@ import qs
 
 PanelWindow
 {
+    id: telemetryBar
     anchors
     {
         top: true
@@ -14,8 +15,20 @@ PanelWindow
     implicitHeight: Theme.barHeight
     color: "transparent"
 
+        // --- Left module: workspaces ---
+    WorkspaceModule
+    {
+        id: workspaces
+        barScreen: telemetryBar.screen
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.unit
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
+        // --- Telemetry, right after the workspaces ---
     CutPanel
     {
+        id: telemetryPanel
         anchors.fill: label
         anchors.margins: -Theme.unit
         fill: Theme.bg
@@ -25,6 +38,18 @@ PanelWindow
     Telemetry
     {
         id: label
-        anchors.centerIn: parent
+        anchors.left: workspaces.right
+        anchors.leftMargin: Theme.unit * 5      // 4 units gap + 1 for the box's padding
+        anchors.verticalCenter: parent.verticalCenter
+    }
+    
+        // --- Connecting line ---
+    Rectangle   // workspaces → telemetry
+    {
+        anchors.left: workspaces.right
+        anchors.right: telemetryPanel.left
+        anchors.verticalCenter: parent.verticalCenter
+        height: 1
+        color: Theme.line
     }
 }

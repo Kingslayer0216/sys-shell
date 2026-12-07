@@ -3,18 +3,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// One workspace in the bar. Orange when active, click to switch to it.
 Item
 {
     id: workspaceButton
     required property var modelData
+        // Which color this workspace's monitor has (orange if unknown)
+    property color monitorColor: Theme.monitorColors[Config.screenIndexByName(modelData.monitor?.name)] ?? Theme.active
     width: Theme.unit * 3
     height: Theme.unit * 2
 
     CutPanel
     {
         anchors.fill: parent
-        fill: modelData.active ? Theme.active : Theme.panel
+        fill: modelData.active ? workspaceButton.monitorColor : Theme.panel
         stroke: Theme.line
         cut: 5
     }

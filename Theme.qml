@@ -16,6 +16,12 @@ Singleton {
     readonly property color ok: "#c6ff00"      // green: OK / nominal
     readonly property color warn: "#ff2e4d"    // red: warning
     readonly property color kanji: "#4fa3b8"   // muted cyan: Japanese labels
+        // --- Monitor colors (active workspace on monitor 1, 2, 3, 4) ---
+    readonly property color monitor1: active        // orange
+    readonly property color monitor2: "#ff3df0"     // magenta
+    readonly property color monitor3: "#9d7bff"     // violet
+    readonly property color monitor4: "#ffc400"     // amber
+    readonly property var monitorColors: [monitor1, monitor2, monitor3, monitor4]
     readonly property int kanjiOffset: 1
 
     // --- Fonts ---
