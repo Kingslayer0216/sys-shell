@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.components
 import qs.panels
+import qs
 
 PanelWindow
 {
