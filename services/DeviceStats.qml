@@ -145,4 +145,55 @@ Singleton
         triggeredOnStart: true
         onTriggered: refresh()
     }
+        // --- Battery history for the drain timer ---
+    // name → list of { time, battery }, oldest first
+    property var history: ({})
+
+    // Writes down every device's battery right now
+    function recordHistory()
+    {
+        const now = Date.now()                      // milliseconds since 1970
+        const copy = Object.assign({}, history)
+        for (const d of devices)
+        {
+            let samples = copy[d.name] ?? []
+            const last = samples[samples.length - 1]
+
+            // Charging, or the battery went up: start over
+            if (d.charging || (last && d.battery > last.battery)) samples = []
+
+            samples = samples.concat([{ time: now, battery: d.battery }])
+            // Keep only the last 30 minutes
+            samples = samples.filter(s => now - s.time <= 30 * 60000)
+            copy[d.name] = samples
+        }
+        history = copy
+    }
+
+    // Minutes left for a device, or -1 if we can't tell yet
+    function timeLeft(name)
+    {
+        const samples = history[name] ?? []
+        if (samples.length < 2) return -1
+
+        const first = samples[0]
+        const last = samples[samples.length - 1]
+        const minutes = (last.time - first.time) / 60000
+        const dropped = first.battery - last.battery
+
+        if (minutes < 10 || dropped < 2) return -1      // not enough data yet
+
+        const perMinute = dropped / minutes
+        return Math.round(last.battery / perMinute)
+    }
+
+    // Write down the batteries once a minute
+    Timer
+    {
+        interval: 60000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: recordHistory()
+    }
 }

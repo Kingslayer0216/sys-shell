@@ -11,8 +11,17 @@ PopupWindow
     implicitHeight: header.height + content.height + Theme.unit * 6
     color: "transparent"
 
-    // Ask the devices for fresh numbers when the panel opens
+        // Ask the devices for fresh numbers when the panel opens
     onVisibleChanged: if (visible) DeviceStats.refresh()
+
+        // 150 → "~2h 30m", 45 → "~45m", -1 → "--:--"
+    function formatTime(minutes)
+    {
+        if (minutes < 0) return "--:--"
+        const h = Math.floor(minutes / 60)
+        const m = minutes % 60
+        return h > 0 ? "~" + h + "h " + m + "m" : "~" + m + "m"
+    }
 
     CutPanel
     {
@@ -55,13 +64,27 @@ PopupWindow
         Repeater
         {
             model: DeviceStats.devices
-            delegate: Gauge
+            delegate: Column
             {
                 required property var modelData
                 width: content.width
-                label: modelData.name.toUpperCase() + (modelData.charging ? " ⚡" : "")
-                value: modelData.battery
-                lowIsBad: true
+                spacing: 2
+
+                Gauge
+                {
+                    width: parent.width
+                    label: modelData.name.toUpperCase() + (modelData.charging ? " ⚡" : "")
+                    value: modelData.battery
+                    lowIsBad: true
+                }
+                Text
+                {
+                    text: modelData.charging ? "CHARGING" : "REMAINING " + root.formatTime(DeviceStats.timeLeft(modelData.name))
+                    color: Theme.dim
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize - 2
+                    anchors.right: parent.right
+                }
             }
         }
     }
