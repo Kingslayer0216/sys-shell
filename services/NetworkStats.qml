@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Reads all network data ONCE. Use NetworkStats.netName, NetworkStats.rxSpeed, etc.
-// Only data in here, nothing visible.
+    // Reads all network data ONCE. Use NetworkStats.netName, NetworkStats.rxSpeed, etc.
+    // Only data in here, nothing visible.
 Singleton
 {
     property string netName: "..."
@@ -26,7 +26,8 @@ Singleton
     property real txSpeed: 0        // bytes per second, up
     property real lastRx: 0
     property real lastTx: 0
-
+    property bool wifiOn: false
+    property bool hasWifi: false
     // Turns bytes per second into short text like 2.5M, 120K, 512B
     function formatSpeed(bytes)
     {
@@ -35,7 +36,7 @@ Singleton
         return Math.round(bytes) + "B"
     }
 
-    // --- Connection type, VPN, device name (nmcli, every 5 s) ---
+        // --- Connection type, VPN, device name (nmcli, every 5 s) ---
     Process
     {
         id: netProc
@@ -50,14 +51,17 @@ Singleton
                 let vpnFound = false
                 let vpnFoundName = ""
                 let foundDevice = ""
+                let wifiFound = false
                 for (const line of text.trim().split("\n"))
                 {
                     const [type, state, name, device] = line.split(":")
+                    if (type === "wifi") wifiFound = true
                     if (type === "tun" && state.startsWith("connected")) { vpnFound = true; vpnFoundName = name }
                     if (state !== "connected" || found) continue
                     if (type === "ethernet") { found = "ETH"; foundDevice = device }
                     else if (type === "wifi") { found = name; foundDevice = device }
                 }
+                hasWifi = wifiFound
                 netName = found || "NO LINK"
                 online = found !== ""
                 vpn = vpnFound
@@ -65,6 +69,30 @@ Singleton
                 netDevice = foundDevice
             }
         }
+    }
+
+        // --- Wifi radio on/off ---
+    Process
+    {
+        id: wifiStateProc
+        command: ["nmcli", "radio", "wifi"]
+        running: true                       // read once at startup
+        stdout: StdioCollector
+        {
+            onStreamFinished: wifiOn = text.trim() === "enabled"
+        }
+    }
+
+    Process
+    {
+        id: wifiSetProc
+        onExited: wifiStateProc.running = true
+    }
+
+    function setWifi(on)
+    {
+        wifiSetProc.command = ["nmcli", "radio", "wifi", on ? "on" : "off"]
+        wifiSetProc.running = true
     }
 
     Timer
@@ -76,6 +104,7 @@ Singleton
         {
             netProc.running = true
             linkSpeedFile.reload()
+            wifiStateProc.running = true
         }
     }
 

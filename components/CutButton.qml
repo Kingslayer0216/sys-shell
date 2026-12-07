@@ -5,7 +5,9 @@ Item
 {
     id: root
     property string text: ""
-    property bool selected: false
+    property bool selected: Theme.text
+    property color accent: Theme.active          // fill when selected
+    property color selectedText: Theme.text      // text when selectedproperty bool selected: false
     signal clicked()
 
     implicitWidth: label.implicitWidth + Theme.unit * 2
@@ -14,7 +16,7 @@ Item
    CutPanel
     {
         anchors.fill: parent
-        fill: modelData.focused ? Theme.active : Theme.panel
+        fill: root.selected ? root.accent : Theme.panel
         stroke: Theme.line
     }
 
@@ -23,7 +25,7 @@ Item
         id: label
         anchors.centerIn: parent
         text: root.text
-        color: root.selected ? Theme.bg : Theme.text
+        color: root.selected ? root.selectedText : Theme.text
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
     }
