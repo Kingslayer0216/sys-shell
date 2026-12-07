@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import qs.components
 import qs.services
+import qs
 
 PopupWindow
 {
