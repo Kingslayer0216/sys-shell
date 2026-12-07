@@ -74,6 +74,23 @@ PopupWindow
                     color: root.adapter?.enabled ? Theme.kanji : Theme.line
                     anchors.verticalCenter: parent.verticalCenter
                 }
+                CutButton
+                {
+                    visible: root.adapter?.enabled ?? false      // only when BT is on
+                    text: root.adapter?.discovering ? "SCANNING" : "SCAN"
+                    selectedText: Theme.bg
+                    selected: root.adapter?.discovering ?? false
+                    accent: Theme.info                           // cyan while scanning
+                    onClicked: if (root.adapter) root.adapter.discovering = !root.adapter.discovering
+                    SequentialAnimation on opacity
+                    {
+                        running: root.adapter?.discovering ?? false
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0.5; duration: 500 }
+                        NumberAnimation { to: 1.0; duration: 500 }
+                        onStopped: parent.opacity = 1         // back to full when it stops
+                    }
+                }
             }
 
             Text
@@ -94,12 +111,22 @@ PopupWindow
                 {
                     required property var modelData
                     property int battery: Math.round(modelData.battery * 100)
+                    property bool busy: modelData.state === BluetoothDeviceState.Connecting
+                        || modelData.state === BluetoothDeviceState.Disconnecting
+
                     property color levelColor: Theme.batteryColor(battery)
                     spacing: Theme.unit
 
-                    TapHandler { onTapped: modelData.connected ? modelData.disconnect() : modelData.connect() }
                     HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
-
+                    TapHandler
+                    {
+                        onTapped:
+                        {
+                            if (busy) return
+                            modelData.connected ? modelData.disconnect() : modelData.connect()
+                        }
+                    }
+                    
                     ScrollText
                     {
                         width: Theme.unit * 14
@@ -108,14 +135,29 @@ PopupWindow
                         scrolling: rowHover.hovered
                         anchors.verticalCenter: parent.verticalCenter
                     }
+
                     Text
                     {
-                        text: "BT" + (DeviceStats.btVersions[modelData.address] ? " " + DeviceStats.btVersions[modelData.address] : "")
-                        color: Theme.dim
+                        id: statusText
+                        text: modelData.state === BluetoothDeviceState.Connecting ? "LINKING…"
+                            : modelData.state === BluetoothDeviceState.Disconnecting ? "UNLINKING…"
+                            : "BT" + (DeviceStats.btVersions[modelData.address] ? " " + DeviceStats.btVersions[modelData.address] : "")
+                        color: busy ? Theme.active : Theme.dim
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize
                         anchors.verticalCenter: parent.verticalCenter
+
+                        // Pulse while linking, like the STATUS dot
+                        SequentialAnimation on opacity
+                        {
+                            running: busy
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 0.3; duration: 400 }
+                            NumberAnimation { to: 1.0; duration: 400 }
+                            onStopped: statusText.opacity = 1
+                        }
                     }
+
                     RingGauge
                     {
                         visible: modelData.connected && modelData.batteryAvailable
