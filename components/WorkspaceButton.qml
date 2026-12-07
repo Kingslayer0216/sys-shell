@@ -3,10 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
+// One workspace in the bar. Orange when active, click to switch to it.
 Item
 {
-    required property var modelData
     id: workspaceButton
+    required property var modelData
     width: Theme.unit * 3
     height: Theme.unit * 2
 
@@ -27,12 +28,6 @@ Item
         text: modelData.id
     }
 
-    MouseArea
-    {
-        anchors.fill: parent
-        onClicked:
-        {
-            Hyprland.dispatch("workspace "+ modelData.id)
-        }
-    }
+    TapHandler { onTapped: Hyprland.dispatch("workspace " + modelData.id) }
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
 }

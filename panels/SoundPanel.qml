@@ -99,6 +99,8 @@ PopupWindow
                 color: Theme.text
             }
 
+            // The slider keeps a MouseArea (not a TapHandler):
+            // it needs the mouse position while dragging
             MouseArea
             {
                 anchors.fill: parent
@@ -163,12 +165,8 @@ PopupWindow
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
 
-                MouseArea
-                {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Pipewire.preferredDefaultAudioSink = modelData
-                }
+                TapHandler { onTapped: Pipewire.preferredDefaultAudioSink = modelData }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
             }
         }
     }
