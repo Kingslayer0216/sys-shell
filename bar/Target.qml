@@ -6,7 +6,10 @@ import qs
 
 Row
 {
+    id: root
     spacing: Theme.unit / 2
+
+    HoverHandler { id: hover }
 
     KanjiLabel { text: "目標"; anchors.verticalCenter: parent.verticalCenter }
     Text
@@ -17,14 +20,12 @@ Row
         font.pixelSize: Theme.fontSize
         anchors.verticalCenter: parent.verticalCenter
     }
-    Text
+    ScrollText
     {
         text: ToplevelManager.activeToplevel?.title ?? "NO TARGET"
         color: ToplevelManager.activeToplevel ? Theme.text : Theme.warn
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
+        width: Math.min(implicitWidth, 400)     // grows with the title, max 400 px
+        scrolling: hover.hovered
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, 400)
-        elide: Text.ElideRight
     }
 }

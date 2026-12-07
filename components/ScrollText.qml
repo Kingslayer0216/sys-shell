@@ -10,6 +10,7 @@ Item
     readonly property bool tooLong: label.implicitWidth > width
 
     implicitHeight: label.implicitHeight
+    implicitWidth: label.implicitWidth
     clip: true      // hide the text that goes outside the box
 
     // When the hover ends, jump back to the start
