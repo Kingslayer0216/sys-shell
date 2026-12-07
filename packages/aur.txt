@@ -1,0 +1,6 @@
+# sys-shell: packages from the AUR
+# Install: yay -S --needed $(grep -vE '^\s*(#|$)' packages/aur.txt)
+
+# --- Fonts ---
+# Share Tech Mono: the main HUD font (Theme.font)
+ttf-share-gf

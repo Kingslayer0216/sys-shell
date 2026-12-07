@@ -1,0 +1,34 @@
+# sys-shell: packages from the official Arch repos
+# Install: sudo pacman -S --needed $(grep -vE '^\s*(#|$)' packages/pacman.txt)
+
+# --- Core ---
+hyprland
+quickshell
+
+# --- Fonts ---
+# Japanese labels (作業, 時刻...)
+noto-fonts-cjk
+# Icons (battery island, device types)
+ttf-jetbrains-mono-nerd
+
+# --- System data (SystemStats, NetworkStats) ---
+# CPU / GPU temperatures: sensors -j
+lm_sensors
+# Network name, VPN, wifi toggle: nmcli
+networkmanager
+# Link quality: ping
+iputils
+
+# --- Audio (VOL, sound panel) ---
+pipewire
+wireplumber
+
+# --- Power (power profiles ECO / BAL / PERF, laptop battery later) ---
+upower
+power-profiles-daemon
+
+# --- Bluetooth (comms panel) ---
+bluez
+bluez-utils
+# hcitool: BT version per device (BT 5.4 / BLE)
+bluez-deprecated-tools

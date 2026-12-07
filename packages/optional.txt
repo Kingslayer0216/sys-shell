@@ -1,0 +1,13 @@
+# sys-shell: optional extras. Install only what matches your hardware.
+# The shell works without them; the matching parts just stay hidden.
+
+# Logitech / SteelSeries / Corsair headset battery (G535 etc.) [official repo]
+headsetcontrol
+
+# NVIDIA GPU load, temp and VRAM (comes with the NVIDIA driver) [official repo]
+nvidia-utils
+
+# SteelSeries mouse battery (Aerox 9 etc.): rivalcfg is a Python tool, installed with pipx:
+#   sudo pacman -S python-pipx
+#   pipx install rivalcfg
+#   sudo ~/.local/bin/rivalcfg --update-udev   (then replug the mouse)
