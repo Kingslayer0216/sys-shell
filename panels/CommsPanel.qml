@@ -97,9 +97,7 @@ PopupWindow
                 {
                     required property var modelData
                     property int battery: Math.round(modelData.battery * 100)
-                    property color levelColor: battery < 15 ? Theme.warn
-                                             : battery < 30 ? Theme.active
-                                             : Theme.ok
+                    property color levelColor: Theme.batteryColor(battery)
                     spacing: Theme.unit
 
                     TapHandler { onTapped: modelData.connected ? modelData.disconnect() : modelData.connect() }
@@ -155,9 +153,7 @@ PopupWindow
                 delegate: Row
                 {
                     required property var modelData
-                    property color levelColor: modelData.battery < 15 ? Theme.warn
-                                             : modelData.battery < 30 ? Theme.active
-                                             : Theme.ok
+                    property color levelColor: Theme.batteryColor(modelData.battery)
                     spacing: Theme.unit
 
                     Text

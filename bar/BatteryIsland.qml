@@ -43,9 +43,7 @@ Row
         delegate: Row
         {
             required property var modelData
-            property color levelColor: modelData.battery < 15 ? Theme.warn
-                                     : modelData.battery < 30 ? Theme.active
-                                     : Theme.ok
+            property color levelColor: Theme.batteryColor(modelData.battery)
             spacing: Theme.unit / 2
             anchors.verticalCenter: parent.verticalCenter
 

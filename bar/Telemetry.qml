@@ -34,7 +34,7 @@ Row
         Text
         {
             text: String(SystemStats.cpu).padStart(3, "0") + "%"
-            color: SystemStats.cpu > 90 ? Theme.warn : SystemStats.cpu > 70 ? Theme.active : Theme.text
+            color: Theme.loadColor(SystemStats.cpu, 70, 90)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
@@ -42,7 +42,7 @@ Row
         Text
         {
             text: String(SystemStats.cpuTemp).padStart(3, "0") + "°C"
-            color: SystemStats.cpuTemp > 85 ? Theme.warn : SystemStats.cpuTemp > 70 ? Theme.active : Theme.text
+            color: Theme.loadColor(SystemStats.cpuTemp, 70, 85)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
@@ -75,7 +75,7 @@ Row
         Text
         {
             text: String(SystemStats.mem).padStart(3, "0") + "%"
-            color: SystemStats.mem > 90 ? Theme.warn : SystemStats.mem > 70 ? Theme.active : Theme.text
+            color: Theme.loadColor(SystemStats.mem, 70, 90)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
@@ -108,7 +108,7 @@ Row
         Text
         {
             text: String(SystemStats.gpuLoad).padStart(3, "0") + "%"
-            color: SystemStats.gpuLoad > 90 ? Theme.warn : SystemStats.gpuLoad > 70 ? Theme.active : Theme.text
+            color: Theme.loadColor(SystemStats.gpuLoad, 70, 90)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
@@ -116,7 +116,7 @@ Row
         Text
         {
             text: String(SystemStats.gpuTemp).padStart(3, "0") + "°C"
-            color: SystemStats.gpuTemp > 90 ? Theme.warn : SystemStats.gpuTemp > 75 ? Theme.active : Theme.text
+            color: Theme.loadColor(SystemStats.gpuTemp, 75, 90)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
@@ -140,7 +140,7 @@ Row
         Text
         {
             text: String(SystemStats.vram).padStart(3, "0") + "%"
-            color: SystemStats.vram > 90 ? Theme.warn : SystemStats.vram > 70 ? Theme.active : Theme.text
+            color: Theme.loadColor(SystemStats.vram, 70, 90)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter

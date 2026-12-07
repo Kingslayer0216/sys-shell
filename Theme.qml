@@ -17,7 +17,8 @@ Singleton {
     readonly property color warn: "#ff2e4d"    // red: warning
     readonly property color kanji: "#4fa3b8"   // muted cyan: Japanese labels
     readonly property int kanjiOffset: 1
-   // --- Fonts ---
+
+    // --- Fonts ---
     readonly property string font: "Share Tech Mono"
     readonly property string fontJp: "Noto Sans CJK JP"
     readonly property string fontIcon: "JetBrainsMono Nerd Font"
@@ -26,4 +27,19 @@ Singleton {
     // --- Spacing ---
     readonly property int unit: 8              // use multiples of this
     readonly property int barHeight: 32
+
+    // --- Color helpers (so the same rules aren't copied everywhere) ---
+
+    // Batteries: low is bad. Red under 15%, orange under 30%, green otherwise.
+    function batteryColor(value)
+    {
+        return value < 15 ? warn : value < 30 ? active : ok
+    }
+
+    // Loads and temps: high is bad. Red over "warning", orange over "caution",
+    // normal text otherwise. Example: Theme.loadColor(SystemStats.cpu, 70, 90)
+    function loadColor(value, caution, warning)
+    {
+        return value > warning ? warn : value > caution ? active : text
+    }
 }

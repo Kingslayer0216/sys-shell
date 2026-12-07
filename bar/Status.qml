@@ -118,7 +118,7 @@ Row
         Text
         {
             text: String(cpu).padStart(3, "0") + "%"
-            color: cpu > 90 ? Theme.warn : cpu > 70 ? Theme.active : Theme.text
+            color: Theme.loadColor(cpu, 70, 90)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
@@ -152,7 +152,7 @@ Row
         Text
         {
             text: String(mem).padStart(3, "0") + "%"
-            color: mem > 90 ? Theme.warn : mem > 70 ? Theme.active : Theme.text
+            color: Theme.loadColor(mem, 70, 90)
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
