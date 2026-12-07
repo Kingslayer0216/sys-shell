@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
+import Quickshell.Services.Pipewire
 
 // Wireless devices: 2.4 GHz dongles (G535, Aerox 9) and connected Bluetooth devices.
 // Battery levels, BT versions and battery history. Only data, nothing visible.
@@ -116,6 +117,18 @@ Singleton
         id: btCheckDelay
         interval: 3000
         onTriggered: checkBtVersions()
+    }
+            // --- BT audio codec (untested: needs BT headphones) ---
+            // PipeWire's BT audio nodes, tracked so their properties get filled in
+    property var btAudioNodes: Pipewire.nodes.values.filter(n => (n.name ?? "").startsWith("bluez_"))
+    PwObjectTracker { objects: btAudioNodes }
+
+    // "54:10:4F:..." → "AAC", or "" if the device has no audio node
+    function codecFor(address)
+    {
+        const key = address.replace(/:/g, "_")
+        const node = btAudioNodes.find(n => n.name.includes(key))
+        return node?.properties?.["api.bluez5.codec"]?.toUpperCase() ?? ""
     }
 
     Process
