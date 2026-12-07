@@ -121,6 +121,8 @@ PanelWindow
         anchors.right: commsPanel.left
         anchors.rightMargin: Theme.unit * 4
         anchors.verticalCenter: parent.verticalCenter
+        
+        onClicked: bar.commsOpen = !bar.commsOpen
     }
 
     // --- Middle module: target ---
