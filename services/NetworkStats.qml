@@ -12,7 +12,8 @@ Singleton
     property bool vpn: false
     property string vpnName: ""
     property string netDevice: ""
-    property int linkSpeed: 0       // Mbit/s the cable/wifi can do
+    property int linkSpeed: 0       // Mbit/s: cable speed (ETH) or current wifi bitrate
+    property int wifiSignal: 0      // dBm, wifi only (-30 great ... -80 bad)
     property int ping: 0            // ms
     property int loss: 0            // % packet loss
     property string quality:
@@ -28,6 +29,7 @@ Singleton
     property real lastTx: 0
     property bool wifiOn: false
     property bool hasWifi: false
+
     // Turns bytes per second into short text like 2.5M, 120K, 512B
     function formatSpeed(bytes)
     {
@@ -103,17 +105,43 @@ Singleton
         onTriggered:
         {
             netProc.running = true
-            linkSpeedFile.reload()
+            if (netName === "ETH") linkSpeedFile.reload()
+            else if (online && netDevice) wifiLinkProc.running = true
             wifiStateProc.running = true
         }
     }
 
-    // --- Link speed (what the connection can do) ---
+    // --- Link speed on cable (ETH): what the cable can do ---
+    // The speed file only works for cable. On wifi, Linux refuses to give it,
+    // so the path stays empty there and iw below takes over.
     FileView
     {
         id: linkSpeedFile
-        path: netDevice ? "/sys/class/net/" + netDevice + "/speed" : ""
+        path: netDevice && netName === "ETH" ? "/sys/class/net/" + netDevice + "/speed" : ""
         onLoaded: linkSpeed = parseInt(text()) || 0
+    }
+
+    // --- Link speed on wifi: the CURRENT bitrate + signal, from iw ---
+    // Wifi speed changes all the time (distance, walls), so it's re-read every 5 s.
+    // "iw dev wlp0s20f3 link" prints lines like:
+    //   signal: -52 dBm
+    //   tx bitrate: 866.7 MBit/s ...
+    // Through sh, so a missing iw gives no warning.
+    Process
+    {
+        id: wifiLinkProc
+        command: ["sh", "-c", "command -v iw >/dev/null && iw dev " + netDevice + " link"]
+
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                const rate = text.match(/tx bitrate:\s+([\d.]+)/)
+                const signal = text.match(/signal:\s+(-?\d+)/)
+                linkSpeed = rate ? Math.round(parseFloat(rate[1])) : 0
+                wifiSignal = signal ? parseInt(signal[1]) : 0
+            }
+        }
     }
 
     // --- Live traffic (every 1 s) ---
@@ -151,6 +179,7 @@ Singleton
         onTriggered: netDev.reload()
     }
 
+    // --- Link quality (ping every 10 s) ---
     Process
     {
         id: pingProc

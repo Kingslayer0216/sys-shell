@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 
 // Wireless devices: 2.4 GHz dongles (G535, Aerox 9) and connected Bluetooth devices.
 // Battery levels, BT versions and battery history. Only data, nothing visible.
@@ -19,10 +20,28 @@ Singleton
     property int mouseBattery: 0
     property bool mouseCharging: false
 
+            // --- LAPTOP: laptop battery via UPower (untested) ---
+    // UPower's "display device" is the battery the system shows (all batteries combined).
+    // On a desktop there is none, so this stays null and nothing shows up.
+    property var laptopBattery: (UPower.displayDevice?.isLaptopBattery && UPower.displayDevice?.isPresent)
+                                ? UPower.displayDevice : null
+
+    // UPower's percentage, as 0–100 (handles both 0–1 and 0–100 to be safe)
+    function percentOf(dev)
+    {
+        const p = dev?.percentage ?? 0
+        return Math.round(p <= 1 ? p * 100 : p)
+    }
+
     // --- All connected devices, in one list ---
     property var devices:
     {
         let list = []
+
+        // NEW: laptop battery first, so it's first in the battery island
+        if (laptopBattery)
+            list.push({ name: "LAPTOP", type: "laptop", battery: percentOf(laptopBattery),
+                        charging: laptopBattery.state === UPowerDeviceState.Charging, source: "upower" })
 
         if (headsetOn)
             list.push({ name: "G535", type: "headset", battery: headsetBattery,
@@ -40,6 +59,7 @@ Singleton
 
         return list
     }
+
     // Guesses a device type from its name (and Bluetooth icon name)
     function typeFor(name, icon)
     {
@@ -52,10 +72,13 @@ Singleton
         return "other"
     }
 
+    // --- Headset battery (headsetcontrol is optional) ---
+    // Through sh: if headsetcontrol isn't installed, the output is just empty,
+    // JSON.parse fails, the catch sets headsetOn = false, and nothing gets logged.
     Process
     {
         id: headsetProc
-        command: ["headsetcontrol", "-b", "-o", "json"]
+        command: ["sh", "-c", "command -v headsetcontrol >/dev/null && headsetcontrol -b -o json"]
         running: true
 
         stdout: StdioCollector
@@ -78,10 +101,12 @@ Singleton
         }
     }
 
+    // --- Mouse battery (rivalcfg is optional, installed with pipx) ---
+    // Already through sh, so a missing rivalcfg just gives empty output.
     Process
     {
         id: mouseProc
-        command: ["sh", "-c", "~/.local/bin/rivalcfg --battery-level"]
+        command: ["sh", "-c", "~/.local/bin/rivalcfg --battery-level 2>/dev/null"]
         running: true
 
         stdout: StdioCollector
@@ -118,8 +143,9 @@ Singleton
         interval: 3000
         onTriggered: checkBtVersions()
     }
-            // --- BT audio codec (untested: needs BT headphones) ---
-            // PipeWire's BT audio nodes, tracked so their properties get filled in
+
+        // --- BT audio codec (untested: needs BT headphones) ---
+        // PipeWire's BT audio nodes, tracked so their properties get filled in
     property var btAudioNodes: Pipewire.nodes.values.filter(n => (n.name ?? "").startsWith("bluez_"))
     PwObjectTracker { objects: btAudioNodes }
 
@@ -131,6 +157,8 @@ Singleton
         return node?.properties?.["api.bluez5.codec"]?.toUpperCase() ?? ""
     }
 
+    // Asks hcitool for one device's BT version.
+    // Through sh with 2>/dev/null, so a missing hcitool gives no warning (just "LE").
     Process
     {
         id: btInfoProc
@@ -159,7 +187,7 @@ Singleton
             if (d.connected && !(d.address in btVersions))
             {
                 btInfoProc.address = d.address
-                btInfoProc.command = ["hcitool", "info", d.address]
+                btInfoProc.command = ["sh", "-c", "hcitool info " + d.address + " 2>/dev/null"]
                 btInfoProc.running = true
                 return
             }
@@ -175,6 +203,7 @@ Singleton
         triggeredOnStart: true
         onTriggered: refresh()
     }
+
         // --- Battery history for the drain timer ---
     // name → list of { time, battery }, oldest first
     property var history: ({})

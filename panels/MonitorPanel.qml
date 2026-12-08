@@ -46,7 +46,43 @@ PopupWindow
         Gauge { width: parent.width; label: "GPU"; value: SystemStats.gpuLoad }
         Gauge { width: parent.width; label: "GPU TEMP"; value: SystemStats.gpuTemp; valueText: SystemStats.gpuTemp + "°C"; caution: 75; warning: 90 }
         Gauge { width: parent.width; label: "VRAM"; value: SystemStats.vram }
+                    // --- LAPTOP: brightness (hidden without a backlight) ---
+        Column
+        {
+            visible: Brightness.hasBacklight
+            width: parent.width
+            spacing: Theme.unit / 2
+
+            Row
+            {
+                spacing: Theme.unit
+                Text
+                {
+                    text: "BRIGHT"
+                    color: Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                KanjiLabel { text: "輝度"; anchors.verticalCenter: parent.verticalCenter }
+                Text
+                {
+                    text: String(Math.round(Brightness.value * 100)).padStart(3, "0") + "%"
+                    color: Theme.info
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+            }
+
+            HudSlider
+            {
+                width: parent.width
+                value: Brightness.value
+                color: Theme.active
+                onMoved: (v) => Brightness.set(v)
+            }
+        }
     }
+
     Row
     {
         id: profiles

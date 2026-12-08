@@ -18,6 +18,8 @@ lm_sensors
 networkmanager
 # Link quality: ping
 iputils
+# Wifi bitrate + signal: iw
+iw
 
 # --- Audio (VOL, sound panel) ---
 pipewire

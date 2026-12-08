@@ -1,10 +1,11 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import qs.components
 import qs.panels
 import qs
 
+// The full bar on the main monitor:
+// [workspaces]──[battery]──────[ target ]──────[comms]──[status + clock]
 PanelWindow
 {
     id: bar
@@ -27,6 +28,67 @@ PanelWindow
     {
         id: clock
         precision: SystemClock.Seconds
+    }
+
+        // --- Left module: workspaces ---
+    WorkspaceModule
+    {
+        id: leftPanel
+        barScreen: bar.screen
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.unit
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
+        // --- Battery island (left side: it grows with every device) ---
+    CutPanel
+    {
+        id: islandPanel
+        anchors.fill: island
+        anchors.margins: -Theme.unit
+        fill: Theme.bg
+        stroke: Theme.line
+    }
+
+    BatteryIsland
+    {
+        id: island
+        anchors.left: leftPanel.right
+        anchors.leftMargin: Theme.unit * 5      // 4 units gap + 1 for the island's own box padding
+        anchors.verticalCenter: parent.verticalCenter
+
+        onClicked: bar.powerOpen = !bar.powerOpen
+    }
+
+        // --- Middle module: target ---
+        // The free space between the battery island and comms.
+    // The middle module centers itself here instead of on the screen,
+    // so it can never run into its neighbours.
+    Item
+    {
+        id: middleSpace
+        anchors.left: islandPanel.right
+        anchors.right: commsPanel.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+    }
+
+    CutPanel
+    {
+        id: centerPanel
+        visible: target.visible
+        anchors.fill: target
+        anchors.margins: -Theme.unit
+        fill: Theme.bg
+        stroke: Theme.line
+    }
+
+    Target
+    {
+        id: target
+        anchors.centerIn: middleSpace
+        maxWidth: middleSpace.width - Theme.unit * 8      // breathing room on both sides
+        visible: maxWidth > 120                           // too little room: hide instead of overlap
     }
 
         // --- Right module: readouts + clock ---
@@ -102,52 +164,6 @@ PanelWindow
         onClicked: bar.commsOpen = !bar.commsOpen
     }
 
-        // --- Battery island ---
-    CutPanel
-    {
-        id: islandPanel
-        anchors.fill: island
-        anchors.margins: -Theme.unit
-        fill: Theme.bg
-        stroke: Theme.line
-    }
-
-    BatteryIsland
-    {
-        id: island
-        anchors.right: commsPanel.left
-        anchors.rightMargin: Theme.unit * 4
-        anchors.verticalCenter: parent.verticalCenter
-
-        onClicked: bar.powerOpen = !bar.powerOpen
-    }
-
-        // --- Middle module: target ---
-    CutPanel
-    {
-        id: centerPanel
-        anchors.fill: target
-        anchors.margins: -Theme.unit
-        fill: Theme.bg
-        stroke: Theme.line
-    }
-
-    Target
-    {
-        id: target
-        anchors.centerIn: parent
-    }
-
-        // --- Left module: workspaces ---
-    WorkspaceModule
-    {
-        id: leftPanel
-        barScreen: bar.screen
-        anchors.left: parent.left
-        anchors.leftMargin: Theme.unit
-        anchors.verticalCenter: parent.verticalCenter
-    }
-
         // --- MONITOR popup ---
     MonitorPanel
     {
@@ -156,7 +172,8 @@ PanelWindow
         anchor.rect.y: bar.height + Theme.unit
         visible: bar.monitorOpen
     }
-    // --- SOUND popup ---
+
+        // --- SOUND popup ---
     SoundPanel
     {
         anchor.window: bar
@@ -174,7 +191,7 @@ PanelWindow
         visible: bar.commsOpen
     }
 
-        // --- POWER popup ---
+        // --- POWER popup (follows the island) ---
     PowerPanel
     {
         anchor.window: bar
@@ -184,27 +201,27 @@ PanelWindow
     }
 
     // --- Connecting lines ---
-    Rectangle   // left → middle
+    Rectangle   // left → island
     {
         anchors.left: leftPanel.right
-        anchors.right: centerPanel.left
-        anchors.verticalCenter: parent.verticalCenter
-        height: 1
-        color: Theme.line
-    }
-
-    Rectangle   // middle → island
-    {
-        anchors.left: centerPanel.right
         anchors.right: islandPanel.left
         anchors.verticalCenter: parent.verticalCenter
         height: 1
         color: Theme.line
     }
 
-    Rectangle   // island → comms
+    Rectangle   // island → middle
     {
         anchors.left: islandPanel.right
+        anchors.right: centerPanel.left
+        anchors.verticalCenter: parent.verticalCenter
+        height: 1
+        color: Theme.line
+    }
+
+    Rectangle   // middle → comms
+    {
+        anchors.left: centerPanel.right
         anchors.right: commsPanel.left
         anchors.verticalCenter: parent.verticalCenter
         height: 1
@@ -219,5 +236,4 @@ PanelWindow
         height: 1
         color: Theme.line
     }
-
 }
