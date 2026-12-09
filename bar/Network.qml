@@ -11,23 +11,11 @@ Row
 
     property bool compact: false
 
-    KanjiLabel { text: "通信"; anchors.verticalCenter: parent.verticalCenter }
-
-    Text
+    Readout
     {
-        text: "NET"
-        color: Theme.dim
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
-        anchors.verticalCenter: parent.verticalCenter
-    }
-
-    Text
-    {
-        text: NetworkStats.netName
-        color: NetworkStats.online ? Theme.text : Theme.warn
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
+        kanji: "通信"; label: "NET"
+        value: NetworkStats.netName
+        valueColor: NetworkStats.online ? Theme.text : Theme.warn
         anchors.verticalCenter: parent.verticalCenter
     }
 

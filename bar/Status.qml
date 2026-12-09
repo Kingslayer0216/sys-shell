@@ -57,83 +57,33 @@ Row
     }
 
     // --- VOL ---
-    Row
+    Readout
     {
-        spacing: Theme.unit / 2
+        kanji: "音量"; label: "VOL"
+        value: String(vol).padStart(3, "0") + "%"
+        valueColor: vol > 90 ? Theme.warn : vol > 60 ? Theme.active : Theme.text
         anchors.verticalCenter: parent.verticalCenter
 
-        KanjiLabel { text: "音量"; anchors.verticalCenter: parent.verticalCenter }
-        Text
-        {
-            text: "VOL"
-            color: Theme.dim
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Text
-        {
-            text: String(vol).padStart(3, "0") + "%"
-            color: vol > 90 ? Theme.warn : vol > 60 ? Theme.active : Theme.text
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        // Handlers are invisible, so the Row doesn't try to place them
         TapHandler { onTapped: root.volClicked() }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
 
-    // --- CPU (only when there is no telemetry screen, e.g. on the laptop) ---
-    Row
+    // --- CPU + MEM (only without a telemetry screen, e.g. on the laptop) ---
+    Readout
     {
         visible: !Config.hasTelemetryScreen
-        spacing: Theme.unit / 2
+        kanji: "処理"; label: "CPU"
+        value: String(cpu).padStart(3, "0") + "%"
+        valueColor: Theme.loadColor(cpu, 70, 90)
         anchors.verticalCenter: parent.verticalCenter
-
-        KanjiLabel { text: "処理"; anchors.verticalCenter: parent.verticalCenter }
-        Text
-        {
-            text: "CPU"
-            color: Theme.dim
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Text
-        {
-            text: String(cpu).padStart(3, "0") + "%"
-            color: Theme.loadColor(cpu, 70, 90)
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            anchors.verticalCenter: parent.verticalCenter
-        }
     }
-
-    // --- MEM (only when there is no telemetry screen) ---
-    Row
+    Readout
     {
         visible: !Config.hasTelemetryScreen
-        spacing: Theme.unit / 2
+        kanji: "記憶"; label: "MEM"
+        value: String(mem).padStart(3, "0") + "%"
+        valueColor: Theme.loadColor(mem, 70, 90)
         anchors.verticalCenter: parent.verticalCenter
-
-        KanjiLabel { text: "記憶"; anchors.verticalCenter: parent.verticalCenter }
-        Text
-        {
-            text: "MEM"
-            color: Theme.dim
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Text
-        {
-            text: String(mem).padStart(3, "0") + "%"
-            color: Theme.loadColor(mem, 70, 90)
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            anchors.verticalCenter: parent.verticalCenter
-        }
     }
 
     // --- STATUS (always shown, watches everything) ---
@@ -164,7 +114,6 @@ Row
             font.pixelSize: Theme.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
-        // Handlers are invisible, so the Row doesn't try to place them
         TapHandler { onTapped: root.statusClicked() }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
