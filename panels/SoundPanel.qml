@@ -10,9 +10,13 @@ PopupWindow
     implicitHeight: content.height + Theme.unit * 4
     color: "transparent"
 
-    // Short name for the current output's audio
+    // Short names for the current output's audio
     property var audio: Pipewire.defaultAudioSink?.audio
     property real vol: audio?.volume ?? 0
+    property color volColor: audio?.muted ? Theme.dim
+                           : vol > 0.9 ? Theme.warn
+                           : vol > 0.6 ? Theme.active
+                           : Theme.info
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
@@ -52,70 +56,21 @@ PopupWindow
             {
                 anchors.right: parent.right
                 text: audio?.muted ? "MUTED" : String(Math.round(vol * 100)).padStart(3, "0") + "%"
-                color: audio?.muted ? Theme.dim
-                : vol > 0.9 ? Theme.warn
-                : vol > 0.6 ? Theme.active
-                : Theme.info
-
+                color: volColor
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
             }
         }
 
         // --- Volume slider ---
-        Item
+        HudSlider
         {
             width: parent.width
-            height: Theme.unit * 3
-
-            Rectangle   // empty track
-            {
-                id: track
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                height: 4
-                color: Theme.panel
-            }
-
-            Rectangle   // filled part
-            {
-                anchors.left: track.left
-                anchors.verticalCenter: track.verticalCenter
-                height: 4
-                width: track.width * Math.min(vol, 1)
-                color: audio?.muted ? Theme.dim
-                : vol > 0.9 ? Theme.warn
-                : vol > 0.6 ? Theme.active
-                : Theme.info
-            }
-
-            Rectangle   // handle
-            {
-                x: track.width * Math.min(vol, 1) - width / 2
-                anchors.verticalCenter: track.verticalCenter
-                width: 6
-                height: 14
-                color: Theme.text
-            }
-
-            // The slider keeps a MouseArea (not a TapHandler):
-            // it needs the mouse position while dragging
-            MouseArea
-            {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-
-                function setFrom(x)
-                {
-                    const v = Math.max(0, Math.min(1, x / width))
-                    if (audio) audio.volume = v
-                }
-
-                onPressed: (mouse) => setFrom(mouse.x)
-                onPositionChanged: (mouse) => setFrom(mouse.x)
-            }
+            value: Math.min(vol, 1)
+            color: volColor
+            onMoved: (v) => { if (audio) audio.volume = v }
         }
+
         Row
         {
             spacing: Theme.unit
