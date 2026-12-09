@@ -278,13 +278,14 @@ PopupWindow
             }
         }
 
-             // --- WIFI tab ---
+            // --- WIFI tab ---
         Column
         {
             visible: root.tab === 2
             width: parent.width
             spacing: Theme.unit
 
+            // On / off
             Row
             {
                 spacing: Theme.unit
@@ -299,6 +300,109 @@ PopupWindow
                     text: "電波"
                     color: Wifi.enabled ? Theme.kanji : Theme.line
                     anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+
+            // Band: [2.4G] [5G] = where you are (click to switch), LOCK = stay there
+            Row
+            {
+                visible: Wifi.enabled && Wifi.current !== ""
+                spacing: Theme.unit
+                CutButton { text: "2.4G"; selected: Wifi.currentBand === "2.4G"; onClicked: Wifi.switchBand("2.4G") }
+                CutButton { text: "5G";   selected: Wifi.currentBand === "5G";   onClicked: Wifi.switchBand("5G") }
+                CutButton
+                {
+                    text: "LOCK"
+                    selected: Wifi.locked           // lit (cyan) = locked to this band
+                    accent: Theme.info
+                    selectedText: Theme.bg
+                    onClicked: Wifi.toggleLock()
+                }
+                KanjiLabel { text: "帯域"; anchors.verticalCenter: parent.verticalCenter }
+            }
+
+            // Scan while this tab is open (every 10 s), not all the time
+            Timer
+            {
+                interval: 10000
+                running: root.visible && root.tab === 2
+                repeat: true
+                triggeredOnStart: true
+                onTriggered:
+                {
+                    Wifi.scan()
+                    Wifi.readBand()
+                }
+            }
+
+            Text
+            {
+                visible: Wifi.enabled && wifiRepeater.count === 0
+                text: "SCANNING…"
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
+            }
+
+            // The network list
+            Repeater
+            {
+                id: wifiRepeater
+                model: Wifi.enabled ? Wifi.networks : []
+
+                delegate: Row
+                {
+                    required property var modelData
+                    property bool known: Wifi.saved.includes(modelData.ssid)
+                    property bool needsPassword: modelData.secure && !known
+                    property bool busy: Wifi.connecting === modelData.ssid
+                    spacing: Theme.unit
+
+                    // Click: connect (not to the one you're on, and not yet to new secured ones)
+                    TapHandler
+                    {
+                        onTapped: if (!modelData.inUse && !needsPassword) Wifi.connect(modelData.ssid)
+                    }
+                    HoverHandler { id: wifiHover; cursorShape: Qt.PointingHandCursor }
+
+                    ScrollText
+                    {
+                        width: Theme.unit * 14
+                        text: (modelData.inUse ? "▶ " : "  ") + modelData.ssid.toUpperCase()
+                        color: modelData.inUse ? Theme.info
+                             : Wifi.failed === modelData.ssid ? Theme.warn
+                             : Theme.text
+                        scrolling: wifiHover.hovered
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Text
+                    {
+                        text: busy ? "LINKING…" : modelData.band
+                        color: busy ? Theme.active : Theme.dim
+                        width: Theme.unit * 5
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    // Signal as segments: same component as the batteries
+                    SegmentBar
+                    {
+                        value: modelData.signal
+                        color: modelData.signal >= 60 ? Theme.ok
+                             : modelData.signal >= 35 ? Theme.active
+                             : Theme.warn
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    // Lock: dim = saved (one click), orange = needs a password (next step)
+                    Text
+                    {
+                        visible: modelData.secure
+                        text: "\u{F033E}"
+                        color: needsPassword ? Theme.active : Theme.dim
+                        font.family: Theme.fontIcon
+                        font.pixelSize: Theme.fontSize
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
             }
         }

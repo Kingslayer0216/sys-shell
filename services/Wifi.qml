@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// LAPTOP: WIFI NETWORKS AROUND YOU (untested)
-// Radio on/off, scanning, the network list, and (next step) connecting.
+// LAPTOP: WIFI NETWORKS AROUND YOU
+// Radio on/off, scanning, the network list, and connecting.
 // The connection you already HAVE lives in NetworkStats.qml.
 // Only data in here, nothing visible.
 Singleton
@@ -16,6 +16,13 @@ Singleton
     // Each entry: { ssid, signal (0–100), band ("2.4G" / "5G" / "6G"), secure, inUse }
     // Connected network first, then strongest signal.
     property var networks: []
+
+    // --- Networks NetworkManager remembers (they connect without a password) ---
+    property var saved: []
+
+    // --- Connecting ---
+    property string connecting: ""      // the network being connected right now, "" = none
+    property string failed: ""          // the last network that failed to connect
 
     // Only does anything on machines with a wifi card (NetworkStats finds that out)
     readonly property bool available: NetworkStats.hasWifi
@@ -82,8 +89,6 @@ Singleton
 
                 networks = Object.values(byName)
                     .sort((a, b) => (b.inUse - a.inUse) || (b.signal - a.signal))
-
-                console.log("wifi:", JSON.stringify(networks))     // TEST: remove later
             }
         }
     }
@@ -91,6 +96,52 @@ Singleton
     function scan()
     {
         if (available && enabled && !scanProc.running) scanProc.running = true
+    }
+
+        // --- Saved networks: "NAME:802-11-wireless" lines from nmcli ---
+    Process
+    {
+        id: savedProc
+        command: ["nmcli", "-t", "-e", "no", "-f", "NAME,TYPE", "connection", "show"]
+        running: true
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                // The type is last and has no ":" in it, so cut at the LAST ":"
+                saved = text.trim().split("\n")
+                    .filter(l => l.endsWith(":802-11-wireless"))
+                    .map(l => l.slice(0, l.lastIndexOf(":")))
+            }
+        }
+    }
+
+        // --- Connecting ---
+    // Saved networks: "connection up" (uses the stored password).
+    // Open networks: "device wifi connect" (no password needed).
+    // New secured networks need a password: that's the next step (input prompt).
+    Process
+    {
+        id: connectProc
+        property string ssid: ""
+        onExited: (code) =>
+        {
+            failed = code === 0 ? "" : ssid
+            connecting = ""
+            savedProc.running = true    // a new network is saved now
+            scan()                      // refresh: the new one moves to the top
+        }
+    }
+
+    function connect(ssid)
+    {
+        if (connectProc.running) return
+        connecting = ssid
+        connectProc.ssid = ssid
+        connectProc.command = saved.includes(ssid)
+            ? ["nmcli", "connection", "up", "id", ssid]
+            : ["nmcli", "device", "wifi", "connect", ssid]
+        connectProc.running = true
     }
 
     // Keep the radio state fresh (it can be changed outside the shell too)
@@ -101,7 +152,4 @@ Singleton
         repeat: true
         onTriggered: stateProc.running = true
     }
-
-    // TEST: scan once, 3 s after startup (remove later)
-    Timer { interval: 3000; running: true; onTriggered: scan() }
 }
