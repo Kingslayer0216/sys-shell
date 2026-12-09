@@ -132,6 +132,18 @@ PopupWindow
                             modelData.connected ? modelData.disconnect() : modelData.connect()
                         }
                     }
+                    // Right-click = forget (asks first: it will have to pair again)
+                    TapHandler
+                    {
+                        acceptedButtons: Qt.RightButton
+                        onTapped:
+                        {
+                            const device = modelData
+                            Prompt.confirm("BLUETOOTH // 削除",
+                                           "FORGET " + device.name.toUpperCase() + "? IT WILL HAVE TO PAIR AGAIN.", "",
+                                           () => device.forget())
+                        }
+                    }
 
                     ScrollText
                     {
@@ -186,6 +198,18 @@ PopupWindow
                 color: Theme.dim
             }
 
+            // Without the agent, devices that need a PIN or a number check can't pair
+            Text
+            {
+                visible: (root.adapter?.discovering ?? false) && !BtAgent.ready
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: "PIN PAIRING OFF: " + (BtAgent.error || "AGENT NOT RUNNING")
+                color: Theme.warn
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize - 2
+            }
+
             Repeater
             {
                 // Only devices with a real name: scanning also finds lots of nameless BLE junk
@@ -196,7 +220,17 @@ PopupWindow
                     required property var modelData
                     spacing: Theme.unit
 
-                    TapHandler { onTapped: if (!modelData.pairing) modelData.pair() }
+                    // Click: trust it (so it can reconnect by itself later), then pair.
+                    // If the device needs a PIN, a number check or a yes/no, BtAgent asks you.
+                    TapHandler
+                    {
+                        onTapped:
+                        {
+                            if (modelData.pairing) return
+                            modelData.trusted = true
+                            modelData.pair()
+                        }
+                    }
                     HoverHandler { id: foundHover; cursorShape: Qt.PointingHandCursor }
 
                     ScrollText
@@ -216,6 +250,15 @@ PopupWindow
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
+            }
+
+            Text
+            {
+                visible: btRepeater.count > 0
+                text: "CLICK = LINK / UNLINK   RIGHT-CLICK = FORGET"
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize - 3
             }
         }
 
@@ -355,6 +398,20 @@ PopupWindow
 
                     HoverHandler { id: wifiHover }
 
+                    // Right-click = forget a saved network (asks first: the password is deleted too)
+                    TapHandler
+                    {
+                        acceptedButtons: Qt.RightButton
+                        onTapped:
+                        {
+                            if (!wifiRow.known) return
+                            const ssid = modelData.ssid
+                            Prompt.confirm("WIFI // 削除",
+                                           "FORGET " + ssid.toUpperCase() + "? THE SAVED PASSWORD IS DELETED.", "",
+                                           () => Wifi.forget(ssid))
+                        }
+                    }
+
                     // Name: click to connect (NetworkManager picks the band)
                     ScrollText
                     {
@@ -370,7 +427,8 @@ PopupWindow
                         {
                             onTapped:
                             {
-                                if (wifiRow.connected) return
+                                // Click the network you're on = disconnect
+                                if (wifiRow.connected) { Wifi.disconnect(modelData.ssid); return }
                                 if (wifiRow.needsPassword) wifiRow.askPassword()
                                 else Wifi.connect(modelData.ssid, "")
                             }
@@ -448,6 +506,15 @@ PopupWindow
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
+            }
+
+            Text
+            {
+                visible: wifiRepeater.count > 0
+                text: "CLICK NAME = CONNECT / DISCONNECT   RIGHT-CLICK = FORGET"
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize - 3
             }
         }
     }

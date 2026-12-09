@@ -34,3 +34,7 @@ bluez
 bluez-utils
 # hcitool: BT version per device (BT 5.4 / BLE)
 bluez-deprecated-tools
+
+# BT pairing agent (scripts/bt-agent.py)
+python-dbus
+python-gobject

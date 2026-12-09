@@ -179,6 +179,8 @@ Singleton
 
         // --- Running a few nmcli commands in a row ---
     // Connecting can take up to three steps (set band, connect, set band back to auto).
+    // "-w 15" = give up after 15 s instead of nmcli's default 90 s, so one stuck attempt
+    // can't block every other click for a minute and a half.
     // runSteps() runs them one after another. If one fails, it stops, marks the network red,
     // and runs the "undo" commands so nothing is left half-changed:
     //   - a NEW network that failed: delete the profile nmcli saved anyway
@@ -191,8 +193,11 @@ Singleton
     Process
     {
         id: stepProc
+        // DEBUG: print what nmcli says, so problems are visible in the terminal (remove later)
+        stderr: StdioCollector { onStreamFinished: if (text.trim()) console.log("wifi step error:", text.trim()) }
         onExited: (exitCode) =>
         {
+            console.log("wifi step done, exit code", exitCode)          // DEBUG (remove later)
             if (exitCode !== 0 && !undoing)
             {
                 failed = connecting
@@ -217,6 +222,11 @@ Singleton
     function nextStep()
     {
         if (steps.length === 0) { finishSteps(); return }
+        // DEBUG: show the command, but never print a password (remove later)
+        const shown = steps[0].slice()
+        const pw = shown.indexOf("password")
+        if (pw >= 0) shown[pw + 1] = "***"
+        console.log("wifi step:", shown.join(" "))
         stepProc.command = steps[0]
         steps = steps.slice(1)
         stepProc.running = true
@@ -245,7 +255,7 @@ Singleton
         if (!saved.includes(ssid))
         {
             runSteps(ssid,
-                     [["nmcli", "device", "wifi", "connect", ssid]],
+                     [["nmcli", "-w", "15", "device", "wifi", "connect", ssid]],
                      [["nmcli", "connection", "delete", "id", ssid]])      // undo: remove the half-made profile
             return
         }
@@ -255,10 +265,25 @@ Singleton
 
         const commands = []
         if (band) commands.push(["nmcli", "connection", "modify", ssid, "802-11-wireless.band", code(band)])
-        commands.push(["nmcli", "connection", "up", "id", ssid])
+        commands.push(["nmcli", "-w", "15", "connection", "up", "id", ssid])
         if (band && unlocked) commands.push(autoAgain)
 
         runSteps(ssid, commands, band && unlocked ? [autoAgain] : [])
+    }
+
+    // Forget a saved network: deletes its profile (and the saved password).
+    // If you're on it, you get disconnected. Next time it needs the password again.
+    function forget(ssid)
+    {
+        if (stepProc.running || !saved.includes(ssid)) return
+        runSteps(ssid, [["nmcli", "connection", "delete", "id", ssid]], [])
+    }
+
+    // Disconnect from the network you're on (the radio stays on, it just stops auto-joining now)
+    function disconnect(ssid)
+    {
+        if (stepProc.running || ssid !== current) return
+        runSteps(ssid, [["nmcli", "connection", "down", "id", ssid]], [])
     }
 
     // New secured network: connect with the password typed in the prompt.
@@ -269,7 +294,7 @@ Singleton
     {
         if (stepProc.running || password === "") return
         runSteps(ssid,
-                 [["nmcli", "device", "wifi", "connect", ssid, "password", password]],
+                 [["nmcli", "-w", "15", "device", "wifi", "connect", ssid, "password", password]],
                  [["nmcli", "connection", "delete", "id", ssid]])
     }
 
