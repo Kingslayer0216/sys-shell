@@ -5,6 +5,8 @@ import qs.components
 import qs.services
 import qs
 
+// COMMS panel: connect / disconnect, in three tabs: BT, 2.4G dongles, WIFI.
+// (Battery details live in the POWER panel.)
 PopupWindow
 {
     id: root
@@ -16,7 +18,7 @@ PopupWindow
         if (visible) DeviceStats.refresh()
         else if (adapter) adapter.discovering = false      // stop scanning when closed
     }
-    implicitWidth: 300
+    implicitWidth: 340
     implicitHeight: content.height + Theme.unit * 4
     color: "transparent"
 
@@ -130,7 +132,7 @@ PopupWindow
                             modelData.connected ? modelData.disconnect() : modelData.connect()
                         }
                     }
-                    
+
                     ScrollText
                     {
                         width: Theme.unit * 14
@@ -149,7 +151,8 @@ PopupWindow
                             if (modelData.state === BluetoothDeviceState.Disconnecting) return "UNLINKING…"
                             const v = DeviceStats.btVersions[modelData.address]
                             if (v === "LE") return "BLE"
-                            return v ? "BT " + v : "BT"
+                            const codec = DeviceStats.codecFor(modelData.address)
+                            return (v ? "BT " + v : "BT") + (codec ? " " + codec : "")
                         }
                         color: busy ? Theme.active : Theme.dim
                         font.family: Theme.font
@@ -235,7 +238,7 @@ PopupWindow
             Repeater
             {
                 id: dongleRepeater
-                model: DeviceStats.devices.filter(d => d.source !== "bluetooth")
+                model: DeviceStats.devices.filter(d => d.source !== "bluetooth" && d.source !== "upower")
 
                 delegate: Row
                 {
@@ -303,24 +306,6 @@ PopupWindow
                 }
             }
 
-            // Band: [2.4G] [5G] = where you are (click to switch), LOCK = stay there
-            Row
-            {
-                visible: Wifi.enabled && Wifi.current !== ""
-                spacing: Theme.unit
-                CutButton { text: "2.4G"; selected: Wifi.currentBand === "2.4G"; onClicked: Wifi.switchBand("2.4G") }
-                CutButton { text: "5G";   selected: Wifi.currentBand === "5G";   onClicked: Wifi.switchBand("5G") }
-                CutButton
-                {
-                    text: "LOCK"
-                    selected: Wifi.locked           // lit (cyan) = locked to this band
-                    accent: Theme.info
-                    selectedText: Theme.bg
-                    onClicked: Wifi.toggleLock()
-                }
-                KanjiLabel { text: "帯域"; anchors.verticalCenter: parent.verticalCenter }
-            }
-
             // Scan while this tab is open (every 10 s), not all the time
             Timer
             {
@@ -328,11 +313,7 @@ PopupWindow
                 running: root.visible && root.tab === 2
                 repeat: true
                 triggeredOnStart: true
-                onTriggered:
-                {
-                    Wifi.scan()
-                    Wifi.readBand()
-                }
+                onTriggered: Wifi.scan()
             }
 
             Text
@@ -344,7 +325,8 @@ PopupWindow
                 font.pixelSize: Theme.fontSize
             }
 
-            // The network list
+            // The network list. Each row:
+            // NAME  [2.4G] [5G] [LOCK]  ▮▮▮▯  (🔒 = needs a password)
             Repeater
             {
                 id: wifiRepeater
@@ -352,38 +334,80 @@ PopupWindow
 
                 delegate: Row
                 {
+                    id: wifiRow
                     required property var modelData
                     property bool known: Wifi.saved.includes(modelData.ssid)
                     property bool needsPassword: modelData.secure && !known
                     property bool busy: Wifi.connecting === modelData.ssid
+                    property bool locked: Wifi.isLocked(modelData.ssid)
+                    property bool connected: Wifi.isOn(modelData)      // really connected (not just trying)
                     spacing: Theme.unit
 
-                    // Click: connect (not to the one you're on, and not yet to new secured ones)
-                    TapHandler
-                    {
-                        onTapped: if (!modelData.inUse && !needsPassword) Wifi.connect(modelData.ssid)
-                    }
-                    HoverHandler { id: wifiHover; cursorShape: Qt.PointingHandCursor }
+                    HoverHandler { id: wifiHover }
 
+                    // Name: click to connect (NetworkManager picks the band)
                     ScrollText
                     {
-                        width: Theme.unit * 14
-                        text: (modelData.inUse ? "▶ " : "  ") + modelData.ssid.toUpperCase()
-                        color: modelData.inUse ? Theme.info
+                        width: Theme.unit * 11
+                        text: (wifiRow.connected ? "▶ " : "  ") + modelData.ssid.toUpperCase()
+                        color: wifiRow.connected ? Theme.info
                              : Wifi.failed === modelData.ssid ? Theme.warn
                              : Theme.text
                         scrolling: wifiHover.hovered
                         anchors.verticalCenter: parent.verticalCenter
+
+                        TapHandler
+                        {
+                            onTapped: if (!wifiRow.connected && !wifiRow.needsPassword) Wifi.connect(modelData.ssid, "")
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
+
+                    // While connecting, the buttons make room for LINKING…
                     Text
                     {
-                        text: busy ? "LINKING…" : modelData.band
-                        color: busy ? Theme.active : Theme.dim
-                        width: Theme.unit * 5
+                        visible: wifiRow.busy
+                        text: "LINKING…"
+                        color: Theme.active
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize
                         anchors.verticalCenter: parent.verticalCenter
                     }
+
+                    // Band buttons: lit = the band you're on. Dim = this network has no such band.
+                    CutButton
+                    {
+                        visible: !wifiRow.busy
+                        text: "2.4G"
+                        enabled: modelData.bands.includes("2.4G") && !wifiRow.needsPassword
+                        opacity: enabled ? 1 : 0.25
+                        selected: wifiRow.connected && modelData.band === "2.4G"
+                        onClicked: Wifi.connect(modelData.ssid, "2.4G")
+                    }
+                    CutButton
+                    {
+                        visible: !wifiRow.busy
+                        text: "5G"
+                        enabled: modelData.bands.includes("5G") && !wifiRow.needsPassword
+                        opacity: enabled ? 1 : 0.25
+                        selected: wifiRow.connected && modelData.band === "5G"
+                        onClicked: Wifi.connect(modelData.ssid, "5G")
+                    }
+
+                    // LOCK: lit (cyan) = this network stays on its band.
+                    // Clickable only on the network you're on; others just show their state.
+                    CutButton
+                    {
+                        visible: !wifiRow.busy
+                        text: "LOCK"
+                        enabled: wifiRow.connected && wifiRow.known
+                        opacity: enabled || wifiRow.locked ? 1 : 0.25
+                        selected: wifiRow.locked
+                        accent: Theme.info
+                        selectedText: Theme.bg
+                        onClicked: Wifi.toggleLock(modelData.ssid)
+                    }
+
                     // Signal as segments: same component as the batteries
                     SegmentBar
                     {
@@ -393,12 +417,13 @@ PopupWindow
                              : Theme.warn
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    // Lock: dim = saved (one click), orange = needs a password (next step)
+
+                    // Orange lock icon = new secured network: needs a password (next step)
                     Text
                     {
-                        visible: modelData.secure
+                        visible: wifiRow.needsPassword
                         text: "\u{F033E}"
-                        color: needsPassword ? Theme.active : Theme.dim
+                        color: Theme.active
                         font.family: Theme.fontIcon
                         font.pixelSize: Theme.fontSize
                         anchors.verticalCenter: parent.verticalCenter
