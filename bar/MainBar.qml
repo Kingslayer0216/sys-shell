@@ -13,6 +13,7 @@ PanelWindow
     property bool soundOpen: false
     property bool commsOpen: false
     property bool powerOpen: false
+    property bool calendarOpen: false
 
     anchors
     {
@@ -111,6 +112,7 @@ PanelWindow
         anchors.right: parent.right
         anchors.rightMargin: Theme.unit * 2
         anchors.verticalCenter: parent.verticalCenter
+       
         text:
         {
             if (clock.date.getSeconds() % 2 === 0)
@@ -122,6 +124,24 @@ PanelWindow
                 return Qt.formatDateTime(clock.date, "yyyy-MM-dd hh:mm")
             }
         }
+
+        TapHandler
+        {
+            onTapped:
+            {
+                bar.calendarOpen = !bar.calendarOpen
+                bar.monitorOpen = false
+            }
+        }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+    }
+
+    CalendarPanel
+    {
+        anchor.window: bar
+        anchor.rect.x: rightPanel.x + rightPanel.width - implicitWidth
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.calendarOpen
     }
 
     KanjiLabel
@@ -139,7 +159,11 @@ PanelWindow
         anchors.right: clockLabel.left
         anchors.rightMargin: Theme.unit * 2
         anchors.verticalCenter: parent.verticalCenter
-        onStatusClicked: bar.monitorOpen = !bar.monitorOpen
+        onStatusClicked:
+        {
+            bar.monitorOpen = !bar.monitorOpen
+            bar.calendarOpen = false
+        }
         onVolClicked: bar.soundOpen = !bar.soundOpen
     }
 
