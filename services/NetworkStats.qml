@@ -3,32 +3,38 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-    // Reads all network data ONCE. Use NetworkStats.netName, NetworkStats.rxSpeed, etc.
-    // Only data in here, nothing visible.
+// THE CONNECTION YOU HAVE: name, VPN, link speed, live traffic, ping quality.
+// (Wifi networks AROUND you, scanning and connecting live in Wifi.qml.)
+// Only data in here, nothing visible.
 Singleton
 {
-    property string netName: "..."
+    // --- Current connection ---
+    property string netName: "..."      // "ETH", the wifi name, or "NO LINK"
     property bool online: false
+    property string netDevice: ""       // e.g. enp9s0 or wlp0s20f3
+    property bool hasWifi: false        // this machine has a wifi card
+
+    // --- VPN ---
     property bool vpn: false
     property string vpnName: ""
-    property string netDevice: ""
-    property int linkSpeed: 0       // Mbit/s: cable speed (ETH) or current wifi bitrate
-    property int wifiSignal: 0      // dBm, wifi only (-30 great ... -80 bad)
-    property int ping: 0            // ms
-    property int loss: 0            // % packet loss
+
+    // --- Speed ---
+    property int linkSpeed: 0           // Mbit/s: cable speed (ETH) or current wifi bitrate
+    property int wifiSignal: 0          // dBm on wifi (-30 great ... -80 bad)
+    property real rxSpeed: 0            // bytes per second, down
+    property real txSpeed: 0            // bytes per second, up
+    property real lastRx: 0
+    property real lastTx: 0
+
+    // --- Quality (from ping) ---
+    property int ping: 0                // ms
+    property int loss: 0                // % packet loss
     property string quality:
     !online ? "DOWN"
     : loss >= 100 ? "DOWN"
     : (loss > 5 || ping > 150) ? "BAD"
     : ping > 60 ? "SLOW"
     : "GOOD"
-
-    property real rxSpeed: 0        // bytes per second, down
-    property real txSpeed: 0        // bytes per second, up
-    property real lastRx: 0
-    property real lastTx: 0
-    property bool wifiOn: false
-    property bool hasWifi: false
 
     // Turns bytes per second into short text like 2.5M, 120K, 512B
     function formatSpeed(bytes)
@@ -73,92 +79,7 @@ Singleton
         }
     }
 
-        // --- Wifi radio on/off ---
-    Process
-    {
-        id: wifiStateProc
-        command: ["nmcli", "radio", "wifi"]
-        running: true                       // read once at startup
-        stdout: StdioCollector
-        {
-            onStreamFinished: wifiOn = text.trim() === "enabled"
-        }
-    }
-
-    Process
-    {
-        id: wifiSetProc
-        onExited: wifiStateProc.running = true
-    }
-
-    function setWifi(on)
-    {
-        wifiSetProc.command = ["nmcli", "radio", "wifi", on ? "on" : "off"]
-        wifiSetProc.running = true
-    }
-
-    Timer
-    {
-        interval: 5000
-        running: true
-        repeat: true
-        onTriggered:
-        {
-            netProc.running = true
-            if (netName === "ETH") linkSpeedFile.reload()
-            else if (online && netDevice) wifiLinkProc.running = true
-            wifiStateProc.running = true
-        }
-    }
-        // --- LAPTOP: wifi network list (untested) ---
-        // Each entry: { ssid, signal (0–100), band ("2.4G" / "5G" / "6G"), secure, inUse }
-    property var wifiNetworks: []
-
-    Process
-    {
-        id: wifiScanProc
-        // -e no = no escaping. SSID is the LAST field, so a ":" inside a name can't break the split.
-        command: ["nmcli", "-t", "-e", "no", "-f", "IN-USE,SIGNAL,FREQ,SECURITY,SSID", "device", "wifi", "list"]
-
-        stdout: StdioCollector
-        {
-            onStreamFinished:
-            {
-                const byName = {}       // one entry per name, keeping the strongest access point
-                for (const line of text.trim().split("\n"))
-                {
-                    const parts = line.split(":")
-                    if (parts.length < 5) continue
-                    const [inUse, signal, freq, security] = parts
-                    const ssid = parts.slice(4).join(":")       // put back any ":" from the name
-                    if (!ssid) continue                         // hidden networks have no name
-
-                    const mhz = parseInt(freq)                  // "5180 MHz" → 5180
-                    const net = {
-                        ssid: ssid,
-                        signal: parseInt(signal) || 0,
-                        band: mhz >= 5925 ? "6G" : mhz >= 5000 ? "5G" : "2.4G",
-                        secure: security !== "" && security !== "--",
-                        inUse: inUse === "*"
-                    }
-                    const old = byName[ssid]
-                    if (!old || net.inUse || (!old.inUse && net.signal > old.signal))
-                        byName[ssid] = net
-                }
-
-                // Connected network first, then strongest signal
-                wifiNetworks = Object.values(byName)
-                    .sort((a, b) => (b.inUse - a.inUse) || (b.signal - a.signal))
-            }
-        }
-    }
-
-    function scanWifi()
-    {
-        if (hasWifi && wifiOn && !wifiScanProc.running) wifiScanProc.running = true
-    }
-
-    // --- Link speed on cable (ETH): what the cable can do ---
+        // --- Link speed on cable (ETH): what the cable can do ---
     // The speed file only works for cable. On wifi, Linux refuses to give it,
     // so the path stays empty there and iw below takes over.
     FileView
@@ -168,8 +89,7 @@ Singleton
         onLoaded: linkSpeed = parseInt(text()) || 0
     }
 
-    // --- Link speed on wifi: the CURRENT bitrate + signal, from iw ---
-    // Wifi speed changes all the time (distance, walls), so it's re-read every 5 s.
+        // --- Link speed on wifi: the CURRENT bitrate + signal, from iw ---
     // "iw dev wlp0s20f3 link" prints lines like:
     //   signal: -52 dBm
     //   tx bitrate: 866.7 MBit/s ...
@@ -191,7 +111,22 @@ Singleton
         }
     }
 
-    // --- Live traffic (every 1 s) ---
+    // Every 5 s: connection info + link speed (the right one for cable or wifi)
+    Timer
+    {
+        interval: 5000
+        running: true
+        repeat: true
+        onTriggered:
+        {
+            netProc.running = true
+            if (netName === "ETH") linkSpeedFile.reload()
+            else if (online && netDevice) wifiLinkProc.running = true
+        }
+    }
+
+        // --- Live traffic (every 1 s) ---
+    // /proc/net/dev counts bytes since boot; the difference per second = speed
     FileView
     {
         id: netDev
@@ -226,7 +161,7 @@ Singleton
         onTriggered: netDev.reload()
     }
 
-    // --- Link quality (ping every 10 s) ---
+        // --- Link quality (ping every 10 s) ---
     Process
     {
         id: pingProc
