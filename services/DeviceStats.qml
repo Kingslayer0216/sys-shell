@@ -167,6 +167,7 @@ Singleton
                 const copy = Object.assign({}, btVersions)
                 copy[btInfoProc.address] = match ? match[1] : "LE"
                 btVersions = copy
+                saveCache()
             }
         }
     }
@@ -203,6 +204,7 @@ Singleton
     // Write down every device's battery
     function recordHistory()
     {
+        if (!cacheReady) return
         const now = Date.now()
         const copy = Object.assign({}, history)
         for (const d of devices)
@@ -219,14 +221,15 @@ Singleton
             copy[d.name] = samples
         }
         history = copy
+        saveCache()
     }
 
     // Minutes left for a device, or -1 if we can't tell yet
     function timeLeft(name)
     {
-        // Laptop: UPower knows the real time left
-        if (name === "LAPTOP" && laptopBattery)
-            return laptopBattery.timeToEmpty > 0 ? Math.round(laptopBattery.timeToEmpty / 60) : -1
+        // Laptop: UPower's estimate if it has one, else our own history
+        if (name === "LAPTOP" && laptopBattery?.timeToEmpty > 0)
+            return Math.round(laptopBattery.timeToEmpty / 60)
 
         const samples = history[name] ?? []
         if (samples.length < 2) return -1
@@ -242,13 +245,66 @@ Singleton
         return Math.round(last.battery / perMinute)
     }
 
-    // Once a minute
+    // Once a minute, starting when the cache is loaded
     Timer
     {
         interval: 60000
-        running: true
+        running: cacheReady
         repeat: true
         triggeredOnStart: true
         onTriggered: recordHistory()
+    }
+
+        // --- Cache: history and BT versions survive a restart ---
+    // ~/.cache/quickshell/by-shell/<id>/devices.json
+    property bool cacheReady: false
+
+    Process
+    {
+        command: ["mkdir", "-p", Quickshell.cacheDir]
+        running: true
+    }
+
+    FileView
+    {
+        id: cacheFile
+        path: Quickshell.cachePath("devices.json")
+        printErrors: false      // no file on the first start, that's fine
+
+        onLoaded:
+        {
+            try
+            {
+                const saved = JSON.parse(text())
+                const now = Date.now()
+
+                // Drop samples older than 3 h (devices that were gone a while)
+                let copy = {}
+                for (const name in saved.history ?? {})
+                {
+                    const samples = saved.history[name].filter(s => now - s.time <= 3 * 60 * 60000)
+                    if (samples.length > 0) copy[name] = samples
+                }
+                history = copy
+
+                // Versions found this session win over the saved ones
+                btVersions = Object.assign(saved.btVersions ?? {}, btVersions)
+            }
+            catch (e) {}
+            cacheReady = true
+        }
+        onLoadFailed: cacheReady = true
+    }
+
+    function saveCache()
+    {
+        if (!cacheReady) return
+
+        // "LE" can be a failed check, so those get asked again next start
+        let versions = {}
+        for (const address in btVersions)
+            if (btVersions[address] !== "LE") versions[address] = btVersions[address]
+
+        cacheFile.setText(JSON.stringify({ history: history, btVersions: versions }))
     }
 }
