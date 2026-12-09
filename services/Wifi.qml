@@ -193,11 +193,8 @@ Singleton
     Process
     {
         id: stepProc
-        // DEBUG: print what nmcli says, so problems are visible in the terminal (remove later)
-        stderr: StdioCollector { onStreamFinished: if (text.trim()) console.log("wifi step error:", text.trim()) }
         onExited: (exitCode) =>
         {
-            console.log("wifi step done, exit code", exitCode)          // DEBUG (remove later)
             if (exitCode !== 0 && !undoing)
             {
                 failed = connecting
@@ -222,11 +219,6 @@ Singleton
     function nextStep()
     {
         if (steps.length === 0) { finishSteps(); return }
-        // DEBUG: show the command, but never print a password (remove later)
-        const shown = steps[0].slice()
-        const pw = shown.indexOf("password")
-        if (pw >= 0) shown[pw + 1] = "***"
-        console.log("wifi step:", shown.join(" "))
         stepProc.command = steps[0]
         steps = steps.slice(1)
         stepProc.running = true
