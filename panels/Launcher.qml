@@ -17,18 +17,45 @@ PanelWindow
     readonly property bool showResults: mode !== "search" || search.text !== ""
     property int columns: 6             // apps per grid row
     property int selected: 0            // the highlighted app, shared by both views
+        
+        // Category tabs: each lists the freedesktop categories it shows (ALL = no filter)
+    property int tab: 0
+    property var tabs: [
+        { name: "ALL",   categories: [] },
+        { name: "GAMES", categories: ["Game"] },
+        { name: "DEV",   categories: ["Development"] },
+        { name: "NET",   categories: ["Network"] },
+        { name: "MEDIA", categories: ["AudioVideo", "Audio", "Video", "Graphics"] },
+        { name: "SYS",   categories: ["System", "Settings", "Utility"] }
+    ]
 
+    // Is this app in the open tab?
+    function inTab(app)
+    {
+        const wanted = tabs[tab].categories
+        if (wanted.length === 0) return true
+        const has = Array.from(app.categories ?? [])
+        return wanted.some(c => has.includes(c))
+    }
+
+    // Ctrl+← / Ctrl+→: previous / next tab, wraps around
+    function stepTab(step)
+    {
+        tab = (tab + step + tabs.length) % tabs.length
+    }
+    onTabChanged: selected = 0
         // All apps, A–Z (noDisplay = helper entries that menus should hide)
     property var apps: DesktopEntries.applications.values
                        .filter(a => !a.noDisplay)
                        .sort((a, b) => a.name.localeCompare(b.name))
 
-    // Apps matching the search, by name or type ("browser" finds Zen)
+        // Apps in the open tab that match the search, by name or type ("browser" finds Zen)
     property var results:
     {
         const q = search.text.toLowerCase()
-        return apps.filter(a => a.name.toLowerCase().includes(q)
-                             || (a.genericName ?? "").toLowerCase().includes(q))
+        return apps.filter(a => inTab(a)
+                             && (a.name.toLowerCase().includes(q)
+                                 || (a.genericName ?? "").toLowerCase().includes(q)))
     }
 
     function launch(app)
@@ -216,15 +243,17 @@ PanelWindow
                 Keys.onUpPressed: root.move(root.gridMode ? -root.columns : -1)
                 Keys.onDownPressed: root.move(root.gridMode ? root.columns : 1)
 
-                // Left / Right: next app in the grid; in the list they move the text cursor as usual
+                    // Left / Right: next app in the grid, text cursor in the list. With Ctrl: switch tab.
                 Keys.onLeftPressed: (event) =>
                 {
-                    if (root.gridMode) root.move(-1)
+                    if (event.modifiers & Qt.ControlModifier) root.stepTab(-1)
+                    else if (root.gridMode) root.move(-1)
                     else event.accepted = false
                 }
                 Keys.onRightPressed: (event) =>
                 {
-                    if (root.gridMode) root.move(1)
+                    if (event.modifiers & Qt.ControlModifier) root.stepTab(1)
+                    else if (root.gridMode) root.move(1)
                     else event.accepted = false
                 }
 
@@ -241,6 +270,33 @@ PanelWindow
                 }
             }
         }
+                        // --- Category tabs (hidden in SEARCH mode) ---
+            Row
+            {
+                visible: root.mode !== "search"
+                spacing: Theme.unit / 2
+
+                Text
+                {
+                    text: "TABS:" + root.tabs.length
+                    color: Theme.warn
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+
+                Repeater
+                {
+                    model: root.tabs
+                    delegate: CutButton
+                    {
+                        required property var modelData
+                        required property int index
+                        text: modelData.name
+                        selected: root.tab === index
+                        onClicked: root.tab = index
+                    }
+                }
+            }
 
                 // --- Results as a list ---
         ListView
