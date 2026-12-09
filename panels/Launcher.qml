@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.components
+import qs.services
 import qs
 
 // App launcher: a box in the middle of the screen with a search field.
@@ -11,17 +12,21 @@ PanelWindow
 {
     id: root
     property bool open: false
-    property string mode: "list"        // "search", "list" or "grid" (Tab cycles through them)
+    // "search", "list" or "grid" (Tab cycles through them). Saved, so it opens the way you left it.
+    readonly property string mode: LauncherState.mode
     readonly property bool gridMode: mode === "grid"
     // SEARCH mode = just the bar: results only show up once you type
     readonly property bool showResults: mode !== "search" || search.text !== ""
     property int columns: 6             // apps per grid row
     property int selected: 0            // the highlighted app, shared by both views
-        
-        // Category tabs: each lists the freedesktop categories it shows (ALL = no filter)
+
+        // Category tabs: each lists the freedesktop categories it shows (ALL = no filter).
+        // FAV and TOP are special: pinned apps, and apps you've launched (most used first).
     property int tab: 0
     property var tabs: [
         { name: "ALL",   categories: [] },
+        { name: "FAV",   special: "fav" },
+        { name: "TOP",   special: "top" },
         { name: "GAMES", categories: ["Game"] },
         { name: "DEV",   categories: ["Development"] },
         { name: "NET",   categories: ["Network"] },
@@ -32,7 +37,11 @@ PanelWindow
     // Is this app in the open tab?
     function inTab(app)
     {
-        const wanted = tabs[tab].categories
+        const t = tabs[tab]
+        if (t.special === "fav") return LauncherState.isFavorite(app.id)
+        if (t.special === "top") return LauncherState.countOf(app.id) > 0
+
+        const wanted = t.categories
         if (wanted.length === 0) return true
         const has = Array.from(app.categories ?? [])
         return wanted.some(c => has.includes(c))
@@ -44,6 +53,7 @@ PanelWindow
         tab = (tab + step + tabs.length) % tabs.length
     }
     onTabChanged: selected = 0
+
         // All apps, A–Z (noDisplay = helper entries that menus should hide)
     property var apps: DesktopEntries.applications.values
                        .filter(a => !a.noDisplay)
@@ -53,14 +63,21 @@ PanelWindow
     property var results:
     {
         const q = search.text.toLowerCase()
-        return apps.filter(a => inTab(a)
-                             && (a.name.toLowerCase().includes(q)
-                                 || (a.genericName ?? "").toLowerCase().includes(q)))
+        const found = apps.filter(a => inTab(a)
+                                    && (a.name.toLowerCase().includes(q)
+                                        || (a.genericName ?? "").toLowerCase().includes(q)))
+
+        // TOP tab, or while searching: most launched first, so Enter opens what you use.
+        // sort() keeps equal counts in their A–Z order.
+        if (tabs[tab].special === "top" || q !== "")
+            found.sort((a, b) => LauncherState.countOf(b.id) - LauncherState.countOf(a.id))
+        return found
     }
 
     function launch(app)
     {
         if (!app) return
+        LauncherState.recordLaunch(app.id)
         app.execute()
         root.open = false
     }
@@ -85,7 +102,7 @@ PanelWindow
     function nextMode()
     {
         const modes = ["search", "list", "grid"]
-        mode = modes[(modes.indexOf(mode) + 1) % modes.length]
+        LauncherState.setMode(modes[(modes.indexOf(mode) + 1) % modes.length])
     }
 
     visible: open
@@ -184,19 +201,19 @@ PanelWindow
                 {
                     text: "SEARCH"
                     selected: root.mode === "search"
-                    onClicked: root.mode = "search"
+                    onClicked: LauncherState.setMode("search")
                 }
                 CutButton
                 {
                     text: "LIST"
                     selected: root.mode === "list"
-                    onClicked: root.mode = "list"
+                    onClicked: LauncherState.setMode("list")
                 }
                 CutButton
                 {
                     text: "GRID"
                     selected: root.mode === "grid"
-                    onClicked: root.mode = "grid"
+                    onClicked: LauncherState.setMode("grid")
                 }
             }
         }
@@ -257,6 +274,17 @@ PanelWindow
                     else event.accepted = false
                 }
 
+                // Ctrl+F: pin / unpin the highlighted app
+                Keys.onPressed: (event) =>
+                {
+                    if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier))
+                    {
+                        const app = root.results[root.selected]
+                        if (app) LauncherState.toggleFavorite(app.id)
+                        event.accepted = true
+                    }
+                }
+
                 Keys.onReturnPressed: root.launch(root.results[root.selected])
                 Keys.onEnterPressed: root.launch(root.results[root.selected])     // keypad Enter
                 onTextChanged: root.selected = 0       // new search: back to the top match
@@ -270,33 +298,26 @@ PanelWindow
                 }
             }
         }
-                        // --- Category tabs (hidden in SEARCH mode) ---
-            Row
+
+                // --- Category tabs (hidden in SEARCH mode) ---
+        Row
+        {
+            visible: root.mode !== "search"
+            spacing: Theme.unit / 2
+
+            Repeater
             {
-                visible: root.mode !== "search"
-                spacing: Theme.unit / 2
-
-                Text
+                model: root.tabs
+                delegate: CutButton
                 {
-                    text: "TABS:" + root.tabs.length
-                    color: Theme.warn
-                    font.family: Theme.font
-                    font.pixelSize: Theme.fontSize
-                }
-
-                Repeater
-                {
-                    model: root.tabs
-                    delegate: CutButton
-                    {
-                        required property var modelData
-                        required property int index
-                        text: modelData.name
-                        selected: root.tab === index
-                        onClicked: root.tab = index
-                    }
+                    required property var modelData
+                    required property int index
+                    text: modelData.name
+                    selected: root.tab === index
+                    onClicked: root.tab = index
                 }
             }
+        }
 
                 // --- Results as a list ---
         ListView
@@ -316,6 +337,7 @@ PanelWindow
                 required property var modelData
                 required property int index
                 property bool current: index === root.selected
+                property bool favorite: LauncherState.isFavorite(modelData.id)
 
                 width: list.width
                 height: Theme.unit * 5
@@ -357,9 +379,31 @@ PanelWindow
                     color: Theme.dim
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize - 1
+                    anchors.right: star.left
+                    anchors.rightMargin: Theme.unit
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                // Favorite star: always on pinned apps, on the highlighted row to pin it
+                Text
+                {
+                    id: star
+                    text: row.favorite ? "★" : "☆"
+                    opacity: row.favorite || row.current ? 1 : 0     // keeps its width, so the type text doesn't jump
+                    color: row.favorite ? Theme.active : Theme.dim
+                    font.pixelSize: Theme.fontSize + 2
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.unit
                     anchors.verticalCenter: parent.verticalCenter
+
+                    // MouseArea, not TapHandler: it keeps the click, so the row doesn't launch the app
+                    MouseArea
+                    {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: LauncherState.toggleFavorite(row.modelData.id)
+                    }
                 }
 
                 HoverHandler { onHoveredChanged: if (hovered) root.selected = row.index }
@@ -385,6 +429,7 @@ PanelWindow
                 required property var modelData
                 required property int index
                 property bool current: index === root.selected
+                property bool favorite: LauncherState.isFavorite(modelData.id)
 
                 width: grid.cellWidth
                 height: grid.cellHeight
@@ -424,6 +469,26 @@ PanelWindow
                     anchors.margins: 4
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight              // long names end in …
+                }
+
+                // Favorite star in the corner
+                Text
+                {
+                    text: cell.favorite ? "★" : "☆"
+                    visible: cell.favorite || cell.current
+                    color: cell.favorite ? Theme.active : Theme.dim
+                    font.pixelSize: Theme.fontSize + 2
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: Theme.unit / 2
+
+                    MouseArea
+                    {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: LauncherState.toggleFavorite(cell.modelData.id)
+                    }
                 }
 
                 HoverHandler { onHoveredChanged: if (hovered) root.selected = cell.index }
