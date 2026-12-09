@@ -13,26 +13,28 @@ Singleton
         return "normal"
     }
 
-    // Which job does this screen get? Sorted left to right.
-    function screenRole(screen)
+    // Screens from left to right
+    function sortedScreens()
     {
-        const sorted = Quickshell.screens.slice().sort((a, b) => a.x - b.x)
-        const index = sorted.indexOf(screen)
-        const roles = ["main", "telemetry", "media"]
-        return roles[index] ?? "main"
-    }
-        // Position of a screen from the left: 0, 1, 2...
-    function screenIndex(screen)
-    {
-        const sorted = Quickshell.screens.slice().sort((a, b) => a.x - b.x)
-        return sorted.indexOf(screen)
+        return Quickshell.screens.slice().sort((a, b) => a.x - b.x)
     }
 
-    // Same, but from a monitor name like "DP-1" (Hyprland gives names, not screens)
+    // Position from the left: 0, 1, 2...
+    function screenIndex(screen)
+    {
+        return sortedScreens().indexOf(screen)
+    }
+
+    // Same, from a monitor name like "DP-1" (Hyprland gives names, not screens)
     function screenIndexByName(name)
     {
-        const sorted = Quickshell.screens.slice().sort((a, b) => a.x - b.x)
-        return sorted.findIndex(s => s.name === name)
+        return sortedScreens().findIndex(s => s.name === name)
+    }
+
+    // The job of a screen, by position. Extra screens get the main bar.
+    function screenRole(screen)
+    {
+        return ["main", "telemetry", "media"][screenIndex(screen)] ?? "main"
     }
 
     // Is there a screen with the telemetry role right now?

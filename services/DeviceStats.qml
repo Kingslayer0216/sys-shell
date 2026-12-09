@@ -232,6 +232,10 @@ Singleton
     // Minutes left for a device, or -1 if we can't tell yet
     function timeLeft(name)
     {
+        // Laptop: UPower measures the real time left (in seconds), better than our guess
+        if (name === "LAPTOP" && laptopBattery)
+            return laptopBattery.timeToEmpty > 0 ? Math.round(laptopBattery.timeToEmpty / 60) : -1
+
         const samples = history[name] ?? []
         if (samples.length < 2) return -1
 

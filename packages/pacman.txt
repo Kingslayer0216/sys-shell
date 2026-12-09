@@ -25,9 +25,10 @@ iw
 pipewire
 wireplumber
 
-# --- Power (power profiles ECO / BAL / PERF, laptop battery later) ---
+# --- Power (power profiles ECO / BAL / PERF, laptop battery, brightness) ---
 upower
 power-profiles-daemon
+brightnessctl
 
 # --- Bluetooth (comms panel) ---
 bluez
