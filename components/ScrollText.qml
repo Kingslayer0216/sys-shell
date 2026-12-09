@@ -33,7 +33,7 @@ Item
             NumberAnimation
             {
                 to: root.width - label.implicitWidth
-                duration: Math.max(0, label.implicitWidth - root.width) * 30   // longer names scroll longer; never below 0
+                duration: Math.max(0, label.implicitWidth - root.width) * 30   // longer text = longer scroll
             }
             PauseAnimation { duration: 800 }
             NumberAnimation { to: 0; duration: 300 }

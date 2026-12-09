@@ -3,9 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// THE CONNECTION YOU HAVE: name, VPN, link speed, live traffic, ping quality.
-// (Wifi networks AROUND you, scanning and connecting live in Wifi.qml.)
-// Only data in here, nothing visible.
+// The connection you have: name, VPN, link speed, live traffic, ping quality.
+// (Wifi networks around you live in Wifi.qml.) Only data, nothing visible.
 Singleton
 {
     // --- Current connection ---
@@ -79,9 +78,7 @@ Singleton
         }
     }
 
-        // --- Link speed on cable (ETH): what the cable can do ---
-    // The speed file only works for cable. On wifi, Linux refuses to give it,
-    // so the path stays empty there and iw below takes over.
+        // --- Link speed on cable (the speed file only works for cable) ---
     FileView
     {
         id: linkSpeedFile
@@ -89,11 +86,7 @@ Singleton
         onLoaded: linkSpeed = parseInt(text()) || 0
     }
 
-        // --- Link speed on wifi: the CURRENT bitrate + signal, from iw ---
-    // "iw dev wlp0s20f3 link" prints lines like:
-    //   signal: -52 dBm
-    //   tx bitrate: 866.7 MBit/s ...
-    // Through sh, so a missing iw gives no warning.
+        // --- Link speed on wifi: current bitrate + signal from iw ---
     Process
     {
         id: wifiLinkProc
@@ -111,7 +104,7 @@ Singleton
         }
     }
 
-    // Every 5 s: connection info + link speed (the right one for cable or wifi)
+    // Every 5 s: connection info + link speed
     Timer
     {
         interval: 5000
@@ -125,8 +118,7 @@ Singleton
         }
     }
 
-        // --- Live traffic (every 1 s) ---
-    // /proc/net/dev counts bytes since boot; the difference per second = speed
+        // --- Live traffic: bytes since boot, the difference per second = speed ---
     FileView
     {
         id: netDev

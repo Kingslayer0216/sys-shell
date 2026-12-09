@@ -54,16 +54,14 @@ PanelWindow
     {
         id: island
         anchors.left: leftPanel.right
-        anchors.leftMargin: Theme.unit * 5      // 4 units gap + 1 for the island's own box padding
+        anchors.leftMargin: Theme.unit * 5      // 4 gap + 1 for the island's box padding
         anchors.verticalCenter: parent.verticalCenter
 
         onClicked: bar.powerOpen = !bar.powerOpen
     }
 
         // --- Middle module: target ---
-        // The free space between the battery island and comms.
-    // The middle module centers itself here instead of on the screen,
-    // so it can never run into its neighbours.
+    // Centered in the free space between island and comms, so it never overlaps them
     Item
     {
         id: middleSpace
@@ -87,8 +85,8 @@ PanelWindow
     {
         id: target
         anchors.centerIn: middleSpace
-        maxWidth: middleSpace.width - Theme.unit * 8      // breathing room on both sides
-        visible: maxWidth > 120                           // too little room: hide instead of overlap
+        maxWidth: middleSpace.width - Theme.unit * 8
+        visible: maxWidth > 120                           // too little room: hide
     }
 
         // --- Right module: readouts + clock ---

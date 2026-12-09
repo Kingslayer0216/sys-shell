@@ -5,20 +5,18 @@ import qs.components
 import qs.services
 import qs
 
-// Shows Prompt.ask / askNumber / confirm / info: a dark overlay with a box in the middle.
-// While open it takes the WHOLE keyboard (exclusive focus), which is why
-// typing lives here and not inside the popup panels.
-//
-// Keys: Enter = OK / YES, Escape = CANCEL / NO. Clicking outside the box = cancel.
+// Shows the Prompt questions: a dark overlay with a box in the middle.
+// It takes the whole keyboard while open (popup panels can't get keyboard focus).
+// Enter = OK / YES, Escape or click outside = CANCEL / NO.
 PanelWindow
 {
     id: root
     visible: Prompt.open
-    property bool reveal: false         // SHOW button: show the password letters
+    property bool reveal: false         // SHOW: show the password letters
 
     readonly property bool typing: Prompt.mode === "text" || Prompt.mode === "number"
 
-    // Cover the whole screen, on top of everything, without pushing windows away
+    // Whole screen, on top, without pushing windows away
     anchors
     {
         top: true
@@ -32,7 +30,7 @@ PanelWindow
     WlrLayershell.namespace: "sys-shell-prompt"
     color: Qt.rgba(0, 0, 0, 0.55)        // dim everything behind the box
 
-    // Every time it opens: empty field, letters hidden, keyboard to the right place
+    // On open: empty field, letters hidden, keyboard focus
     onVisibleChanged:
     {
         if (!visible) return
@@ -42,14 +40,13 @@ PanelWindow
         else keyCatcher.forceActiveFocus()
     }
 
-    // Click outside the box = cancel
     MouseArea
     {
         anchors.fill: parent
         onClicked: Prompt.cancel()
     }
 
-    // Catches Enter / Escape when there's no text field (confirm / info)
+    // Enter / Escape when there's no text field (confirm / info)
     Item
     {
         id: keyCatcher
@@ -69,7 +66,7 @@ PanelWindow
         stroke: Theme.active
         cut: 10
 
-        // Clicks inside the box must NOT count as "outside"
+        // Clicks inside the box don't cancel
         MouseArea { anchors.fill: parent }
     }
 
@@ -99,7 +96,7 @@ PanelWindow
             font.pixelSize: Theme.fontSize
         }
 
-        // --- Big number (confirm / info): "123 456" ---
+        // --- Big number (confirm / info) ---
         Text
         {
             visible: Prompt.value !== ""
@@ -143,19 +140,19 @@ PanelWindow
                 echoMode: Prompt.secret && !root.reveal ? TextInput.Password : TextInput.Normal
                 passwordCharacter: "*"
 
-                // Numbers only, max 6 digits, in number mode
+                // Number mode: digits only, max 6
                 validator: RegularExpressionValidator
                 {
                     regularExpression: Prompt.mode === "number" ? /[0-9]{0,6}/ : /.*/
                 }
 
                 Keys.onReturnPressed: Prompt.accept(text)
-                Keys.onEnterPressed: Prompt.accept(text)       // the Enter on the number pad
+                Keys.onEnterPressed: Prompt.accept(text)       // number pad Enter
                 Keys.onEscapePressed: Prompt.cancel()
             }
         }
 
-        // --- Buttons, depending on the kind of question ---
+        // --- Buttons per kind of question ---
         Row
         {
             spacing: Theme.unit

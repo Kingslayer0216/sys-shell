@@ -11,7 +11,7 @@ PopupWindow
     implicitHeight: header.height + content.height + Theme.unit * 6
     color: "transparent"
 
-        // Ask the devices for fresh numbers when the panel opens
+        // Fresh numbers when the panel opens
     onVisibleChanged: if (visible) DeviceStats.refresh()
 
         // 150 → "~2h 30m", 45 → "~45m", -1 → "--:--"

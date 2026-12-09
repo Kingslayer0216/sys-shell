@@ -49,8 +49,8 @@ Item
                 centerY: root.height / 2
                 radiusX: root.width / 2 - root.thickness
                 radiusY: radiusX
-                startAngle: -90                  // 0 is "3 o'clock", -90 is the top
-                sweepAngle: root.value * 3.6     // 100% × 3.6 = 360°
+                startAngle: -90                  // start at the top
+                sweepAngle: root.value * 3.6     // 100% = 360°
             }
         }
     }

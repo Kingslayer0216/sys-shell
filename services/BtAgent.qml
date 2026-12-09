@@ -3,11 +3,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The shell's Bluetooth pairing agent.
-// BlueZ asks it whenever pairing needs you: a PIN, the number a device shows,
-// "do these numbers match?", or "allow this device?".
-// The D-Bus work happens in scripts/bt-agent.py; this file turns its questions into prompts
-// and sends your answers back. Only data in here, nothing visible.
+// Bluetooth pairing agent: BlueZ asks it when pairing needs you (PIN, number, match, allow).
+// scripts/bt-agent.py does the D-Bus part; this turns its questions into prompts
+// and sends the answers back.
 Singleton
 {
     property bool ready: false          // agent registered with BlueZ
@@ -18,13 +16,12 @@ Singleton
         id: agentProc
         command: ["python3", Quickshell.shellDir + "/scripts/bt-agent.py"]
         running: true
-        stdinEnabled: true              // so we can WRITE answers to it
+        stdinEnabled: true              // we write the answers to it
 
-        // Its messages arrive one line at a time, while it keeps running
         stdout: SplitParser { onRead: (line) => handle(line) }
         stderr: SplitParser { onRead: (line) => console.log("bt-agent:", line) }
 
-        // If it stops (Bluetooth restarted, python missing...), try again in 10 s
+        // Stopped (Bluetooth restarted, python missing...): try again in 10 s
         onExited: { ready = false; restartTimer.start() }
     }
 
@@ -35,13 +32,13 @@ Singleton
         onTriggered: agentProc.running = true
     }
 
-    // Send an answer to the script: "ok", "ok 123456" or "no"
+    // "ok", "ok 123456" or "no"
     function reply(text)
     {
         if (agentProc.running) agentProc.write(text + "\n")
     }
 
-    // "123456" → "123 456" (easier to compare at a glance)
+    // "123456" → "123 456"
     function group(n)
     {
         return n && n.length === 6 ? n.slice(0, 3) + " " + n.slice(3) : (n ?? "")

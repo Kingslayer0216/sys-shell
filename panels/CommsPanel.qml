@@ -5,8 +5,7 @@ import qs.components
 import qs.services
 import qs
 
-// COMMS panel: connect / disconnect, in three tabs: BT, 2.4G dongles, WIFI.
-// (Battery details live in the POWER panel.)
+// COMMS panel: connect / disconnect in three tabs (BT, 2.4G, WIFI). Batteries: POWER panel.
 PopupWindow
 {
     id: root
@@ -94,7 +93,7 @@ PopupWindow
                         loops: Animation.Infinite
                         NumberAnimation { to: 0.5; duration: 500 }
                         NumberAnimation { to: 1.0; duration: 500 }
-                        onStopped: scanButton.opacity = 1     // back to full when it stops
+                        onStopped: scanButton.opacity = 1
                     }
                 }
             }
@@ -162,7 +161,7 @@ PopupWindow
                         font.pixelSize: Theme.fontSize
                         anchors.verticalCenter: parent.verticalCenter
 
-                        // Pulse while linking, like the STATUS dot
+                        // Pulse while linking
                         SequentialAnimation on opacity
                         {
                             running: busy
@@ -180,7 +179,7 @@ PopupWindow
                         color: parent.levelColor
                     }
 
-                    // Red FORGET, shown while hovering the row. Asks first: it will have to pair again.
+                    // Red FORGET while hovering (asks first)
                     CutButton
                     {
                         visible: rowHover.hovered && !busy
@@ -207,7 +206,7 @@ PopupWindow
                 color: Theme.dim
             }
 
-            // Without the agent, devices that need a PIN or a number check can't pair
+            // Without the agent, PIN / number pairing can't work
             Text
             {
                 visible: (root.adapter?.discovering ?? false) && !BtAgent.ready
@@ -221,7 +220,7 @@ PopupWindow
 
             Repeater
             {
-                // Only devices with a real name: scanning also finds lots of nameless BLE junk
+                // Named devices only: scanning also finds nameless BLE junk
                 model: Bluetooth.devices.values.filter(d => !d.paired && d.deviceName)
 
                 delegate: Row
@@ -229,8 +228,7 @@ PopupWindow
                     required property var modelData
                     spacing: Theme.unit
 
-                    // Click: trust it (so it can reconnect by itself later), then pair.
-                    // If the device needs a PIN, a number check or a yes/no, BtAgent asks you.
+                    // Trust (reconnects by itself later), then pair. BtAgent asks if needed.
                     TapHandler
                     {
                         onTapped:
@@ -358,7 +356,7 @@ PopupWindow
                 }
             }
 
-            // Scan while this tab is open (every 10 s), not all the time
+            // Scan only while this tab is open
             Timer
             {
                 interval: 10000
@@ -377,8 +375,7 @@ PopupWindow
                 font.pixelSize: Theme.fontSize
             }
 
-            // The network list. Each row:
-            // NAME  [2.4G] [5G] [LOCK]  ▮▮▮▯  (🔒 = needs a password)
+            // NAME  [2.4G] [5G] [LOCK]  ▮▮▮▯  🔒 (needs a password)  [FORGET]
             Repeater
             {
                 id: wifiRepeater
@@ -392,12 +389,10 @@ PopupWindow
                     property bool needsPassword: modelData.secure && !known
                     property bool busy: Wifi.connecting === modelData.ssid
                     property bool locked: Wifi.isLocked(modelData.ssid)
-                    property bool connected: Wifi.isOn(modelData)      // really connected (not just trying)
+                    property bool connected: Wifi.isOn(modelData)
                     spacing: Theme.unit
 
-                    // New secured network: ask for the password, then connect with it.
-                    // The name is copied right away: by the time you've typed the password,
-                    // the list may have re-scanned and this row may show another network.
+                    // The name is copied now: the list may re-scan while you type
                     function askPassword()
                     {
                         const ssid = modelData.ssid
@@ -407,7 +402,7 @@ PopupWindow
 
                     HoverHandler { id: wifiHover }
 
-                    // Name: click to connect (NetworkManager picks the band)
+                    // Name: click to connect / disconnect
                     ScrollText
                     {
                         width: Theme.unit * 11
@@ -422,7 +417,6 @@ PopupWindow
                         {
                             onTapped:
                             {
-                                // Click the network you're on = disconnect
                                 if (wifiRow.connected) { Wifi.disconnect(modelData.ssid); return }
                                 if (wifiRow.needsPassword) wifiRow.askPassword()
                                 else Wifi.connect(modelData.ssid, "")
@@ -431,7 +425,7 @@ PopupWindow
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
 
-                    // While connecting, the buttons make room for LINKING…
+                    // LINKING… replaces the buttons while connecting
                     Text
                     {
                         visible: wifiRow.busy
@@ -442,7 +436,7 @@ PopupWindow
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
-                    // Band buttons: lit = the band you're on. Dim = this network has no such band.
+                    // Band buttons: lit = the band you're on, dim = band not available
                     CutButton
                     {
                         visible: !wifiRow.busy
@@ -462,16 +456,13 @@ PopupWindow
                         onClicked: wifiRow.needsPassword ? wifiRow.askPassword() : Wifi.connect(modelData.ssid, "5G")
                     }
 
-                    // LOCK button:
-                    //   cyan "LOCK"    = unlocked, click to lock it to the band you're on
-                    //   red  "LOCKED"  = stays on its band; click to unlock (works on any saved network)
-                    //   faded          = can't lock from here (not the network you're on)
-                    //   invisible      = not saved, so there's nothing to lock (keeps its space)
+                    // Cyan LOCK = unlocked, red LOCKED = locked, faded = not the current network,
+                    // invisible = not saved (keeps its space so the rows line up)
                     CutButton
                     {
                         visible: !wifiRow.busy
                         text: wifiRow.locked ? "LOCKED" : "LOCK"
-                        width: Theme.unit * 8                   // same width for LOCK and LOCKED, so rows line up
+                        width: Theme.unit * 8                   // LOCK and LOCKED line up
                         enabled: wifiRow.known && (wifiRow.locked || wifiRow.connected)
                         opacity: !wifiRow.known ? 0 : (enabled ? 1 : 0.25)
                         selected: true
@@ -480,7 +471,6 @@ PopupWindow
                         onClicked: wifiRow.locked ? Wifi.unlock(modelData.ssid) : Wifi.toggleLock(modelData.ssid)
                     }
 
-                    // Signal as segments: same component as the batteries
                     SegmentBar
                     {
                         value: modelData.signal
@@ -490,7 +480,7 @@ PopupWindow
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
-                    // Orange lock icon = new secured network: click it to type the password
+                    // Needs a password
                     Text
                     {
                         visible: wifiRow.needsPassword
@@ -501,8 +491,7 @@ PopupWindow
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
-                    // Red FORGET on saved networks, shown while hovering the row.
-                    // Asks first: the saved password is deleted too.
+                    // Red FORGET on saved networks while hovering (asks first)
                     CutButton
                     {
                         visible: wifiHover.hovered && wifiRow.known && !wifiRow.busy

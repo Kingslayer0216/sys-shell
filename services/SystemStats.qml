@@ -3,34 +3,28 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Reads all system data ONCE. Bars and readouts use SystemStats.cpu, SystemStats.gpuTemp, etc.
-// Only data in here, nothing visible.
-//
-// Sources:
-//   CPU load + memory   → /proc/stat, /proc/meminfo (every PC)
-//   CPU temp            → sensors: k10temp (AMD) or coretemp (Intel)
-//   GPU (AMD)           → sensors: amdgpu + files in /sys/class/drm/cardX (card found at startup)
-//   GPU (NVIDIA)        → nvidia-smi (only if it exists)
+// System data: CPU, memory, temperatures and GPU (AMD driver files or nvidia-smi).
+// Only data, nothing visible.
 Singleton
 {
     // --- CPU + memory ---
     property int cpu: 0                 // % load, all cores together
     property int mem: 0                 // % RAM used
-    property real lastTotal: 0          // CPU counters from the last read,
-    property real lastIdle: 0           // needed to calculate the difference
+    property real lastTotal: 0          // CPU counters from the last read
+    property real lastIdle: 0
 
     // --- Temperatures + GPU ---
     property int cpuTemp: 0             // °C
     property int gpuTemp: 0             // °C
     property int gpuLoad: 0             // % busy
-    property real vramUsed: 0           // bytes (AMD) or MB (NVIDIA), only used as a ratio
-    property real vramTotal: 1          // starts at 1 so we never divide by 0
+    property real vramUsed: 0           // bytes (AMD) or MB (NVIDIA): only used as a ratio
+    property real vramTotal: 1          // 1, never 0
     property int vram: Math.round(vramUsed / vramTotal * 100)   // % used
 
-    property string amdGpuDir: ""       // e.g. "/sys/class/drm/card1/device", empty = no AMD GPU
-    property bool hasNvidia: false      // set true once nvidia-smi answers
+    property string amdGpuDir: ""       // e.g. "/sys/class/drm/card1/device", "" = no AMD GPU
+    property bool hasNvidia: false
 
-    // --- Memory: total vs. available ---
+    // --- Memory ---
     FileView
     {
         id: memFile
@@ -44,9 +38,7 @@ Singleton
         }
     }
 
-    // --- CPU load: compare the counters with the last read ---
-    // /proc/stat counts time since boot, so one read alone says nothing.
-    // The DIFFERENCE between two reads tells how busy the CPU was in between.
+    // --- CPU load: the difference between two reads of /proc/stat ---
     FileView
     {
         id: statFile
@@ -75,9 +67,7 @@ Singleton
         }
     }
 
-    // --- Temperatures from lm_sensors ---
-    // ?. and ?? keep old values if a chip is missing a field,
-    // instead of crashing the whole loop.
+    // --- Temperatures (lm_sensors). ?. and ?? keep the old value if a field is missing ---
     Process
     {
         id: sensorsProc
@@ -107,9 +97,7 @@ Singleton
         }
     }
 
-    // --- AMD GPU: find which card it is (card0, card1...) once at startup ---
-    // Only AMD cards have gpu_busy_percent, so the first match is the AMD GPU.
-    // No match (Intel + NVIDIA laptop) = amdGpuDir stays empty and the files below are never read.
+    // --- AMD GPU: find its card once (only AMD cards have gpu_busy_percent) ---
     Process
     {
         id: findAmdProc
@@ -125,16 +113,14 @@ Singleton
         }
     }
 
-    // --- AMD GPU: load and VRAM, read straight from the driver's files ---
+    // --- AMD GPU: load and VRAM from the driver's files ---
     FileView { id: gpuBusyFile; path: amdGpuDir ? amdGpuDir + "/gpu_busy_percent" : ""; onLoaded: gpuLoad = parseInt(text()) }
     FileView { id: vramUsedFile; path: amdGpuDir ? amdGpuDir + "/mem_info_vram_used" : ""; onLoaded: vramUsed = parseInt(text()) }
     FileView { id: vramTotalFile; path: amdGpuDir ? amdGpuDir + "/mem_info_vram_total" : ""; onLoaded: vramTotal = parseInt(text()) }
 
         // --- LAPTOP: NVIDIA GPU via nvidia-smi ---
-    // One command gives all four numbers, e.g. "12, 51, 300, 2048"
-    // (load %, temp °C, VRAM used MB, VRAM total MB).
-    // Tried ONCE at startup through sh, so a missing nvidia-smi gives no warning.
-    // If it gives no numbers, hasNvidia stays false and the timer never runs it again.
+    // "12, 51, 300, 2048" = load %, temp °C, VRAM used MB, VRAM total MB.
+    // Tried once at startup; no NVIDIA GPU = hasNvidia stays false and it never runs again.
     Process
     {
         id: nvidiaProc
@@ -156,9 +142,7 @@ Singleton
         }
     }
 
-    // --- Timers ---
-
-    // Every second: CPU + memory (cheap: just reading two files)
+    // Every second: CPU + memory
     Timer
     {
         interval: 1000
@@ -171,7 +155,7 @@ Singleton
         }
     }
 
-    // Every 2 seconds: temperatures + GPU (only the GPU type this machine has)
+    // Every 2 s: temperatures + GPU
     Timer
     {
         interval: 2000

@@ -6,8 +6,8 @@ import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
-// Wireless devices: 2.4 GHz dongles (G535, Aerox 9) and connected Bluetooth devices.
-// Battery levels, BT versions and battery history. Only data, nothing visible.
+// Device batteries (laptop, 2.4 GHz dongles, Bluetooth), BT versions and battery history.
+// Only data, nothing visible.
 Singleton
 {
     // --- G535 headset ---
@@ -21,12 +21,11 @@ Singleton
     property bool mouseCharging: false
 
             // --- LAPTOP: laptop battery via UPower (untested) ---
-    // UPower's "display device" is the battery the system shows (all batteries combined).
-    // On a desktop there is none, so this stays null and nothing shows up.
+    // null on desktops, so nothing shows up
     property var laptopBattery: (UPower.displayDevice?.isLaptopBattery && UPower.displayDevice?.isPresent)
                                 ? UPower.displayDevice : null
 
-    // UPower's percentage, as 0–100 (handles both 0–1 and 0–100 to be safe)
+    // UPower percentage as 0–100 (handles both 0–1 and 0–100)
     function percentOf(dev)
     {
         const p = dev?.percentage ?? 0
@@ -38,7 +37,7 @@ Singleton
     {
         let list = []
 
-        // NEW: laptop battery first, so it's first in the battery island
+        // Laptop first in the battery island
         if (laptopBattery)
             list.push({ name: "LAPTOP", type: "laptop", battery: percentOf(laptopBattery),
                         charging: laptopBattery.state === UPowerDeviceState.Charging, source: "upower" })
@@ -72,9 +71,7 @@ Singleton
         return "other"
     }
 
-    // --- Headset battery (headsetcontrol is optional) ---
-    // Through sh: if headsetcontrol isn't installed, the output is just empty,
-    // JSON.parse fails, the catch sets headsetOn = false, and nothing gets logged.
+    // --- Headset battery (headsetcontrol, optional: if missing, empty output and no warning) ---
     Process
     {
         id: headsetProc
@@ -101,8 +98,7 @@ Singleton
         }
     }
 
-    // --- Mouse battery (rivalcfg is optional, installed with pipx) ---
-    // Already through sh, so a missing rivalcfg just gives empty output.
+    // --- Mouse battery (rivalcfg via pipx, optional) ---
     Process
     {
         id: mouseProc
@@ -121,7 +117,7 @@ Singleton
         }
     }
 
-    // Asks every source for fresh numbers (timer + when a panel opens)
+    // Fresh numbers from every source (timer + when a panel opens)
     function refresh()
     {
         headsetProc.running = true
@@ -132,8 +128,7 @@ Singleton
         // --- BT versions: address → "5.4", asked once per device ---
     property var btVersions: ({})
 
-        // Re-check whenever a BT device connects or disconnects,
-        // after a short wait so the new connection can settle
+        // Re-check 3 s after a BT device connects (the link needs a moment to settle)
     property int btConnectedCount: Bluetooth.devices.values.filter(d => d.connected).length
     onBtConnectedCountChanged: btCheckDelay.restart()
 
@@ -145,7 +140,7 @@ Singleton
     }
 
         // --- BT audio codec (untested: needs BT headphones) ---
-        // PipeWire's BT audio nodes, tracked so their properties get filled in
+        // Tracked, so PipeWire fills in their properties
     property var btAudioNodes: Pipewire.nodes.values.filter(n => (n.name ?? "").startsWith("bluez_"))
     PwObjectTracker { objects: btAudioNodes }
 
@@ -157,8 +152,7 @@ Singleton
         return node?.properties?.["api.bluez5.codec"]?.toUpperCase() ?? ""
     }
 
-    // Asks hcitool for one device's BT version.
-    // Through sh with 2>/dev/null, so a missing hcitool gives no warning (just "LE").
+    // hcitool asks one device for its BT version (2>/dev/null: no warning if missing)
     Process
     {
         id: btInfoProc
@@ -169,7 +163,6 @@ Singleton
             onStreamFinished:
             {
                 const match = text.match(/LMP Version: ([\d.]+)/)
-                // Make a copy, change it, and put it back.
                 // No answer from a connected device = most likely BLE
                 const copy = Object.assign({}, btVersions)
                 copy[btInfoProc.address] = match ? match[1] : "LE"
@@ -194,7 +187,7 @@ Singleton
         }
     }
 
-    // Batteries change slowly: every 30 seconds is plenty
+    // Every 30 s: batteries change slowly
     Timer
     {
         interval: 30000
@@ -204,14 +197,13 @@ Singleton
         onTriggered: refresh()
     }
 
-        // --- Battery history for the drain timer ---
-    // name → list of { time, battery }, oldest first
+        // --- Battery history for the drain timer: name → [{ time, battery }], oldest first ---
     property var history: ({})
 
-    // Writes down every device's battery right now
+    // Write down every device's battery
     function recordHistory()
     {
-        const now = Date.now()                      // milliseconds since 1970
+        const now = Date.now()
         const copy = Object.assign({}, history)
         for (const d of devices)
         {
@@ -232,7 +224,7 @@ Singleton
     // Minutes left for a device, or -1 if we can't tell yet
     function timeLeft(name)
     {
-        // Laptop: UPower measures the real time left (in seconds), better than our guess
+        // Laptop: UPower knows the real time left
         if (name === "LAPTOP" && laptopBattery)
             return laptopBattery.timeToEmpty > 0 ? Math.round(laptopBattery.timeToEmpty / 60) : -1
 
@@ -250,7 +242,7 @@ Singleton
         return Math.round(last.battery / perMinute)
     }
 
-    // Write down the batteries once a minute
+    // Once a minute
     Timer
     {
         interval: 60000

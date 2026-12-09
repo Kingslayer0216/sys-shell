@@ -3,9 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// LAPTOP: screen brightness (untested)
-// Reads /sys/class/backlight, sets it with brightnessctl.
-// On a desktop there's no backlight: dir stays empty and the slider hides.
+// LAPTOP: screen brightness (untested). Reads /sys/class/backlight, sets it with brightnessctl.
+// No backlight (desktop) = dir stays empty and the slider hides.
 Singleton
 {
     property string dir: ""                     // e.g. /sys/class/backlight/intel_backlight
@@ -14,7 +13,7 @@ Singleton
     property real maxValue: 1
     property real value: current / maxValue     // 0–1, for the slider
 
-    // Find the backlight folder once at startup (its name differs per laptop)
+    // The backlight folder's name differs per laptop: find it once
     Process
     {
         command: ["sh", "-c", "ls -d /sys/class/backlight/* 2>/dev/null | head -n 1"]
@@ -26,9 +25,7 @@ Singleton
     FileView { id: maxFile; path: dir ? dir + "/max_brightness" : ""; onLoaded: maxValue = parseInt(text()) || 1 }
 
     // --- Setting it ---
-    // Dragging the slider calls set() many times per second. brightnessctl can only
-    // run once at a time, so while it's busy we just remember the LAST value,
-    // and run that one when it's done. No queue of 100 old values.
+    // While brightnessctl is busy, only the LAST value is kept (dragging calls set() a lot)
     property int pending: -1
 
     Process
@@ -54,13 +51,13 @@ Singleton
     // v = 0–1 from the slider
     function set(v)
     {
-        const percent = Math.max(1, Math.round(v * 100))   // never 0: a fully black screen is scary
+        const percent = Math.max(1, Math.round(v * 100))   // never 0: no black screen
         current = v * maxValue                             // move the slider right away
         if (setProc.running) pending = percent
         else run(percent)
     }
 
-    // Brightness keys can change it too, so re-read it every 2 s (only on laptops)
+    // The brightness keys change it too
     Timer
     {
         interval: 2000

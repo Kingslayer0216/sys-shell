@@ -14,14 +14,13 @@ Row
 
     Repeater
     {
-        model: root.segments            // a number as model = repeat that many times
+        model: root.segments
         delegate: Rectangle
         {
             required property int index
             width: root.segmentWidth
             height: root.segmentHeight
-            // Each segment covers an equal share: with 4 segments, 25% each.
-            // Segment 0 is lit above 0%, segment 1 above 25%, and so on.
+            // 4 segments = 25% each: segment 0 lit above 0%, segment 1 above 25%...
             color: root.value > index * (100 / root.segments) ? root.color : Theme.line
 
             Behavior on color { ColorAnimation { duration: 300 } }

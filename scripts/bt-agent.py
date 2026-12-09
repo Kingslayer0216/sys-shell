@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """
-sys-shell Bluetooth pairing agent.
+sys-shell Bluetooth pairing agent (Quickshell doesn't have one yet).
 
-When pairing needs YOU (type a PIN, type the number a device shows, check that two
-numbers match, or allow a device), BlueZ asks a program called an "agent".
-Quickshell doesn't have one yet, so this small script is ours:
-
-    BlueZ  --(D-Bus)------->  this script  --(one JSON line on stdout)-->  the shell (BtAgent.qml)
-    BlueZ  <--(D-Bus reply)--  this script  <--("ok 123456" or "no" on stdin)--  the shell
+    BlueZ  --D-Bus-->  this script  --JSON line on stdout-->  BtAgent.qml
+    BlueZ  <--reply--  this script  <--"ok 123456" / "no"---  BtAgent.qml
 
 Messages to the shell (one per line):
     {"type": "ready"}                                       agent registered, all good
@@ -45,7 +41,7 @@ class Canceled(dbus.DBusException):
 
 
 def send(**message):
-    """One JSON line to the shell. flush=True: send it NOW, not when a buffer fills up."""
+    """One JSON line to the shell (flush: send it now, not when a buffer fills up)."""
     print(json.dumps(message), flush=True)
 
 
@@ -61,8 +57,8 @@ def device_info(path):
 
 
 class Agent(dbus.service.Object):
-    """The methods BlueZ calls. The ones that need an answer are async:
-    we keep BlueZ's reply/error functions and call one of them when the shell answers."""
+    """The methods BlueZ calls. The ones that need an answer keep BlueZ's
+    reply/error functions until the shell answers."""
 
     def __init__(self, bus, path):
         super().__init__(bus, path)
