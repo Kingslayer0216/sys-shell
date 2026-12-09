@@ -18,7 +18,7 @@ PopupWindow
         if (visible) DeviceStats.refresh()
         else if (adapter) adapter.discovering = false      // stop scanning when closed
     }
-    implicitWidth: 340
+    implicitWidth: 360
     implicitHeight: content.height + Theme.unit * 4
     color: "transparent"
 
@@ -343,6 +343,16 @@ PopupWindow
                     property bool connected: Wifi.isOn(modelData)      // really connected (not just trying)
                     spacing: Theme.unit
 
+                    // New secured network: ask for the password, then connect with it.
+                    // The name is copied right away: by the time you've typed the password,
+                    // the list may have re-scanned and this row may show another network.
+                    function askPassword()
+                    {
+                        const ssid = modelData.ssid
+                        Prompt.ask("WIFI // 暗号", "PASSWORD FOR " + ssid.toUpperCase(), true,
+                                   (password) => Wifi.connectWithPassword(ssid, password))
+                    }
+
                     HoverHandler { id: wifiHover }
 
                     // Name: click to connect (NetworkManager picks the band)
@@ -358,7 +368,12 @@ PopupWindow
 
                         TapHandler
                         {
-                            onTapped: if (!wifiRow.connected && !wifiRow.needsPassword) Wifi.connect(modelData.ssid, "")
+                            onTapped:
+                            {
+                                if (wifiRow.connected) return
+                                if (wifiRow.needsPassword) wifiRow.askPassword()
+                                else Wifi.connect(modelData.ssid, "")
+                            }
                         }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
@@ -379,33 +394,37 @@ PopupWindow
                     {
                         visible: !wifiRow.busy
                         text: "2.4G"
-                        enabled: modelData.bands.includes("2.4G") && !wifiRow.needsPassword
+                        enabled: modelData.bands.includes("2.4G")
                         opacity: enabled ? 1 : 0.25
                         selected: wifiRow.connected && modelData.band === "2.4G"
-                        onClicked: Wifi.connect(modelData.ssid, "2.4G")
+                        onClicked: wifiRow.needsPassword ? wifiRow.askPassword() : Wifi.connect(modelData.ssid, "2.4G")
                     }
                     CutButton
                     {
                         visible: !wifiRow.busy
                         text: "5G"
-                        enabled: modelData.bands.includes("5G") && !wifiRow.needsPassword
+                        enabled: modelData.bands.includes("5G")
                         opacity: enabled ? 1 : 0.25
                         selected: wifiRow.connected && modelData.band === "5G"
-                        onClicked: Wifi.connect(modelData.ssid, "5G")
+                        onClicked: wifiRow.needsPassword ? wifiRow.askPassword() : Wifi.connect(modelData.ssid, "5G")
                     }
 
-                    // LOCK: lit (cyan) = this network stays on its band.
-                    // Clickable only on the network you're on; others just show their state.
+                    // LOCK button:
+                    //   cyan "LOCK"    = unlocked, click to lock it to the band you're on
+                    //   red  "LOCKED"  = stays on its band; click to unlock (works on any saved network)
+                    //   faded          = can't lock from here (not the network you're on)
+                    //   invisible      = not saved, so there's nothing to lock (keeps its space)
                     CutButton
                     {
                         visible: !wifiRow.busy
-                        text: "LOCK"
-                        enabled: wifiRow.connected && wifiRow.known
-                        opacity: enabled || wifiRow.locked ? 1 : 0.25
-                        selected: wifiRow.locked
-                        accent: Theme.info
+                        text: wifiRow.locked ? "LOCKED" : "LOCK"
+                        width: Theme.unit * 8                   // same width for LOCK and LOCKED, so rows line up
+                        enabled: wifiRow.known && (wifiRow.locked || wifiRow.connected)
+                        opacity: !wifiRow.known ? 0 : (enabled ? 1 : 0.25)
+                        selected: true
+                        accent: wifiRow.locked ? Theme.warn : Theme.info
                         selectedText: Theme.bg
-                        onClicked: Wifi.toggleLock(modelData.ssid)
+                        onClicked: wifiRow.locked ? Wifi.unlock(modelData.ssid) : Wifi.toggleLock(modelData.ssid)
                     }
 
                     // Signal as segments: same component as the batteries
@@ -418,7 +437,7 @@ PopupWindow
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
-                    // Orange lock icon = new secured network: needs a password (next step)
+                    // Orange lock icon = new secured network: click it to type the password
                     Text
                     {
                         visible: wifiRow.needsPassword

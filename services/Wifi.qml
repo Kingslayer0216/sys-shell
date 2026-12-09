@@ -179,45 +179,38 @@ Singleton
 
         // --- Running a few nmcli commands in a row ---
     // Connecting can take up to three steps (set band, connect, set band back to auto).
-    // runSteps() runs them one after another; if one fails, it stops and marks the network red.
+    // runSteps() runs them one after another. If one fails, it stops, marks the network red,
+    // and runs the "undo" commands so nothing is left half-changed:
+    //   - a NEW network that failed: delete the profile nmcli saved anyway
+    //   - a band switch that failed on an UNLOCKED network: set the band back to auto
+    //     (otherwise it would stay stuck on that band, looking locked)
     property var steps: []
-    property bool cleanupOnFail: false      // true when trying a network that wasn't saved before
+    property var undoSteps: []          // what to run if something fails
+    property bool undoing: false        // running the undo steps right now
 
     Process
     {
         id: stepProc
         onExited: (exitCode) =>
         {
-            if (exitCode !== 0)
+            if (exitCode !== 0 && !undoing)
             {
                 failed = connecting
-                if (cleanupOnFail)
-                {
-                    // nmcli saved a profile even though it failed: remove it again,
-                    // so the network doesn't pretend to be "saved"
-                    cleanupProc.command = ["nmcli", "connection", "delete", "id", failed]
-                    cleanupProc.running = true
-                    return
-                }
-                finishSteps()
-                return
+                steps = undoSteps       // stop the normal steps, run the undo steps instead
+                undoing = true
             }
             nextStep()
         }
     }
 
-    Process
-    {
-        id: cleanupProc
-        onExited: finishSteps()
-    }
-
-    function runSteps(ssid, commands)
+    function runSteps(ssid, commands, undo)
     {
         if (stepProc.running) return
         connecting = ssid
         failed = ""
         steps = commands
+        undoSteps = undo
+        undoing = false
         nextStep()
     }
 
@@ -232,6 +225,8 @@ Singleton
     function finishSteps()
     {
         steps = []
+        undoSteps = []
+        undoing = false
         connecting = ""
         savedProc.running = true        // a new network may be saved now; also re-reads the locks
         scan()                          // refresh the list: lit band, ▶ and order
@@ -241,7 +236,7 @@ Singleton
     // Saved network: set the band (if one was chosen), connect, and if it's NOT locked,
     //                set the band back to auto afterwards, so it stays free to roam.
     // New open network: just connect (no band choice: NetworkManager picks).
-    // New secured networks need a password: that's the next step (input prompt).
+    // New secured networks: connectWithPassword() below, after the prompt.
     function connect(ssid, band)
     {
         if (stepProc.running) return
@@ -249,18 +244,33 @@ Singleton
 
         if (!saved.includes(ssid))
         {
-            cleanupOnFail = true
-            runSteps(ssid, [["nmcli", "device", "wifi", "connect", ssid]])
+            runSteps(ssid,
+                     [["nmcli", "device", "wifi", "connect", ssid]],
+                     [["nmcli", "connection", "delete", "id", ssid]])      // undo: remove the half-made profile
             return
         }
-        cleanupOnFail = false
+
+        const autoAgain = ["nmcli", "connection", "modify", ssid, "802-11-wireless.band", ""]
+        const unlocked = !isLocked(ssid)
 
         const commands = []
         if (band) commands.push(["nmcli", "connection", "modify", ssid, "802-11-wireless.band", code(band)])
         commands.push(["nmcli", "connection", "up", "id", ssid])
-        if (band && !isLocked(ssid))
-            commands.push(["nmcli", "connection", "modify", ssid, "802-11-wireless.band", ""])
-        runSteps(ssid, commands)
+        if (band && unlocked) commands.push(autoAgain)
+
+        runSteps(ssid, commands, band && unlocked ? [autoAgain] : [])
+    }
+
+    // New secured network: connect with the password typed in the prompt.
+    // NetworkManager saves it, so next time it's a one-click "saved" network.
+    // Wrong password: nmcli still saves a profile, so the undo deletes it again,
+    // and clicking the network asks for the password again.
+    function connectWithPassword(ssid, password)
+    {
+        if (stepProc.running || password === "") return
+        runSteps(ssid,
+                 [["nmcli", "device", "wifi", "connect", ssid, "password", password]],
+                 [["nmcli", "connection", "delete", "id", ssid]])
     }
 
     // LOCK: keep the network you're ON on its current band, or unlock (auto).
@@ -268,9 +278,16 @@ Singleton
     function toggleLock(ssid)
     {
         if (stepProc.running || ssid !== current || !currentBand) return
-        cleanupOnFail = false
-        runSteps(ssid, [["nmcli", "connection", "modify", ssid,
-                         "802-11-wireless.band", isLocked(ssid) ? "" : code(currentBand)]])
+        runSteps(ssid,
+                 [["nmcli", "connection", "modify", ssid, "802-11-wireless.band", isLocked(ssid) ? "" : code(currentBand)]],
+                 [])
+    }
+
+    // Unlock any saved network (also ones you're not on), e.g. one stuck on a band
+    function unlock(ssid)
+    {
+        if (stepProc.running || !isLocked(ssid)) return
+        runSteps(ssid, [["nmcli", "connection", "modify", ssid, "802-11-wireless.band", ""]], [])
     }
 
     // Keep the radio state fresh (it can be changed outside the shell too)
