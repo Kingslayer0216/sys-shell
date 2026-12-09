@@ -18,7 +18,7 @@ PopupWindow
         if (visible) DeviceStats.refresh()
         else if (adapter) adapter.discovering = false      // stop scanning when closed
     }
-    implicitWidth: 360
+    implicitWidth: 420
     implicitHeight: content.height + Theme.unit * 4
     color: "transparent"
 
@@ -123,28 +123,9 @@ PopupWindow
                     property color levelColor: Theme.batteryColor(battery)
                     spacing: Theme.unit
 
-                    HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler
-                    {
-                        onTapped:
-                        {
-                            if (busy) return
-                            modelData.connected ? modelData.disconnect() : modelData.connect()
-                        }
-                    }
-                    // Right-click = forget (asks first: it will have to pair again)
-                    TapHandler
-                    {
-                        acceptedButtons: Qt.RightButton
-                        onTapped:
-                        {
-                            const device = modelData
-                            Prompt.confirm("BLUETOOTH // 削除",
-                                           "FORGET " + device.name.toUpperCase() + "? IT WILL HAVE TO PAIR AGAIN.", "",
-                                           () => device.forget())
-                        }
-                    }
+                    HoverHandler { id: rowHover }
 
+                    // Name: click to link / unlink
                     ScrollText
                     {
                         width: Theme.unit * 14
@@ -152,6 +133,16 @@ PopupWindow
                         color: modelData.connected ? Theme.info : Theme.text
                         scrolling: rowHover.hovered
                         anchors.verticalCenter: parent.verticalCenter
+
+                        TapHandler
+                        {
+                            onTapped:
+                            {
+                                if (busy) return
+                                modelData.connected ? modelData.disconnect() : modelData.connect()
+                            }
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
 
                     Text
@@ -187,6 +178,24 @@ PopupWindow
                         visible: modelData.connected && modelData.batteryAvailable
                         value: parent.battery
                         color: parent.levelColor
+                    }
+
+                    // Red FORGET, shown while hovering the row. Asks first: it will have to pair again.
+                    CutButton
+                    {
+                        visible: rowHover.hovered && !busy
+                        text: "FORGET"
+                        selected: true
+                        accent: Theme.warn
+                        selectedText: Theme.bg
+                        anchors.verticalCenter: parent.verticalCenter
+                        onClicked:
+                        {
+                            const device = modelData
+                            Prompt.confirm("BLUETOOTH // 削除",
+                                           "FORGET " + device.name.toUpperCase() + "? IT WILL HAVE TO PAIR AGAIN.", "",
+                                           () => device.forget())
+                        }
                     }
                 }
             }
@@ -255,7 +264,7 @@ PopupWindow
             Text
             {
                 visible: btRepeater.count > 0
-                text: "CLICK = LINK / UNLINK   RIGHT-CLICK = FORGET"
+                text: "CLICK NAME = LINK / UNLINK   HOVER = FORGET"
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize - 3
@@ -398,20 +407,6 @@ PopupWindow
 
                     HoverHandler { id: wifiHover }
 
-                    // Right-click = forget a saved network (asks first: the password is deleted too)
-                    TapHandler
-                    {
-                        acceptedButtons: Qt.RightButton
-                        onTapped:
-                        {
-                            if (!wifiRow.known) return
-                            const ssid = modelData.ssid
-                            Prompt.confirm("WIFI // 削除",
-                                           "FORGET " + ssid.toUpperCase() + "? THE SAVED PASSWORD IS DELETED.", "",
-                                           () => Wifi.forget(ssid))
-                        }
-                    }
-
                     // Name: click to connect (NetworkManager picks the band)
                     ScrollText
                     {
@@ -505,13 +500,32 @@ PopupWindow
                         font.pixelSize: Theme.fontSize
                         anchors.verticalCenter: parent.verticalCenter
                     }
+
+                    // Red FORGET on saved networks, shown while hovering the row.
+                    // Asks first: the saved password is deleted too.
+                    CutButton
+                    {
+                        visible: wifiHover.hovered && wifiRow.known && !wifiRow.busy
+                        text: "FORGET"
+                        selected: true
+                        accent: Theme.warn
+                        selectedText: Theme.bg
+                        anchors.verticalCenter: parent.verticalCenter
+                        onClicked:
+                        {
+                            const ssid = modelData.ssid
+                            Prompt.confirm("WIFI // 削除",
+                                           "FORGET " + ssid.toUpperCase() + "? THE SAVED PASSWORD IS DELETED.", "",
+                                           () => Wifi.forget(ssid))
+                        }
+                    }
                 }
             }
 
             Text
             {
                 visible: wifiRepeater.count > 0
-                text: "CLICK NAME = CONNECT / DISCONNECT   RIGHT-CLICK = FORGET"
+                text: "CLICK NAME = CONNECT / DISCONNECT   HOVER = FORGET"
                 color: Theme.dim
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize - 3
