@@ -110,6 +110,53 @@ Singleton
             wifiStateProc.running = true
         }
     }
+        // --- LAPTOP: wifi network list (untested) ---
+        // Each entry: { ssid, signal (0–100), band ("2.4G" / "5G" / "6G"), secure, inUse }
+    property var wifiNetworks: []
+
+    Process
+    {
+        id: wifiScanProc
+        // -e no = no escaping. SSID is the LAST field, so a ":" inside a name can't break the split.
+        command: ["nmcli", "-t", "-e", "no", "-f", "IN-USE,SIGNAL,FREQ,SECURITY,SSID", "device", "wifi", "list"]
+
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                const byName = {}       // one entry per name, keeping the strongest access point
+                for (const line of text.trim().split("\n"))
+                {
+                    const parts = line.split(":")
+                    if (parts.length < 5) continue
+                    const [inUse, signal, freq, security] = parts
+                    const ssid = parts.slice(4).join(":")       // put back any ":" from the name
+                    if (!ssid) continue                         // hidden networks have no name
+
+                    const mhz = parseInt(freq)                  // "5180 MHz" → 5180
+                    const net = {
+                        ssid: ssid,
+                        signal: parseInt(signal) || 0,
+                        band: mhz >= 5925 ? "6G" : mhz >= 5000 ? "5G" : "2.4G",
+                        secure: security !== "" && security !== "--",
+                        inUse: inUse === "*"
+                    }
+                    const old = byName[ssid]
+                    if (!old || net.inUse || (!old.inUse && net.signal > old.signal))
+                        byName[ssid] = net
+                }
+
+                // Connected network first, then strongest signal
+                wifiNetworks = Object.values(byName)
+                    .sort((a, b) => (b.inUse - a.inUse) || (b.signal - a.signal))
+            }
+        }
+    }
+
+    function scanWifi()
+    {
+        if (hasWifi && wifiOn && !wifiScanProc.running) wifiScanProc.running = true
+    }
 
     // --- Link speed on cable (ETH): what the cable can do ---
     // The speed file only works for cable. On wifi, Linux refuses to give it,
