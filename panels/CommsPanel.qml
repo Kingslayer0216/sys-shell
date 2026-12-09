@@ -278,19 +278,28 @@ PopupWindow
             }
         }
 
-            // --- WIFI tab (next step) ---
+             // --- WIFI tab ---
         Column
         {
             visible: root.tab === 2
             width: parent.width
             spacing: Theme.unit
 
-            Text
+            Row
             {
-                text: "NO DATA"
-                color: Theme.dim
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSize
+                spacing: Theme.unit
+                CutButton
+                {
+                    text: Wifi.enabled ? "ON" : "OFF"
+                    selected: Wifi.enabled
+                    onClicked: Wifi.setEnabled(!Wifi.enabled)
+                }
+                KanjiLabel
+                {
+                    text: "電波"
+                    color: Wifi.enabled ? Theme.kanji : Theme.line
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
     }
