@@ -12,9 +12,8 @@ PopupWindow
     implicitHeight: content.height + Theme.unit * 4
     color: "transparent"
 
-        // The day under the mouse (grid or strip), shown in the COMMITS header
+    property var selectedDate: null
     property var hoverDate: null
-        // The month on screen (month is 0–11, like JavaScript's Date)
     property int shownYear: new Date().getFullYear()
     property int shownMonth: new Date().getMonth()
 
@@ -43,6 +42,13 @@ PopupWindow
         const now = new Date()
         shownYear = now.getFullYear()
         shownMonth = now.getMonth()
+        selectedDate = null
+    }
+            // New day picked: empty the field and put the cursor in it
+    onSelectedDateChanged:
+    {
+        newEvent.text = ""
+        if (selectedDate) newEvent.forceActiveFocus()
     }
 
         // First square: the Monday on or before the 1st
@@ -239,12 +245,13 @@ PopupWindow
                             required property int index
                             property var date: dayAt(week.index * 7 + index)
                             property bool isToday: sameDay(date, today)
-                            property int level: GitHub.level(GitHub.countOn(date))      // new
-
+                            property int level: GitHub.level(GitHub.countOn(date))      
+                            property bool isSelected: root.selectedDate !== null && sameDay(date, root.selectedDate)
+                            property bool hasEvents: Events.forDay(date).length > 0
                             width: cell
                             height: cell
 
-                                // Commit heat behind the number                        (new)
+                                // Commit heat behind the number                        
                             Rectangle
                             {
                                 visible: day.level > 0
@@ -277,6 +284,34 @@ PopupWindow
                                 font.pixelSize: Theme.fontSize
                             }
 
+                                                            // Selected day
+                            CutPanel
+                            {
+                                visible: day.isSelected && !day.isToday
+                                anchors.fill: parent
+                                anchors.margins: 3
+                                fill: "transparent"
+                                stroke: Theme.info
+                                cut: 6
+                            }
+
+                                // Has events
+                            Rectangle
+                            {
+                                visible: day.hasEvents
+                                width: 4
+                                height: 4
+                                color: Theme.active
+                                anchors.top: parent.top
+                                anchors.right: parent.right
+                                anchors.margins: 3
+                            }
+
+                            TapHandler
+                            {
+                                onTapped: root.selectedDate = day.isSelected ? null : day.date
+                            }
+
                             HoverHandler
                             {
                                 onHoveredChanged:
@@ -290,88 +325,224 @@ PopupWindow
                 }
             }
         }
-                // --- Commits: last 53 weeks ---
-        Item
-        {
-            width: parent.width
-            height: commitTitle.height
 
-            Text
+                // --- Commit view (nothing selected) ---
+        Column
+        {
+            visible: root.selectedDate === null
+            width: parent.width
+            spacing: Theme.unit
+
+            Item
             {
-                id: commitTitle
-                text: "COMMITS // 記録"
-                color: Theme.active
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSize
-                font.letterSpacing: 2
+                width: parent.width
+                height: commitTitle.height
+
+                Text
+                {
+                    id: commitTitle
+                    text: "COMMITS // 記録"
+                    color: Theme.active
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    font.letterSpacing: 2
+                }
+                Text
+                {
+                    anchors.right: parent.right
+                    // Hovering a day (grid or strip) shows its count, otherwise the year total
+                    text: root.hoverDate ? Qt.formatDate(root.hoverDate, "yyyy-MM-dd") + " // "
+                                           + String(GitHub.countOn(root.hoverDate)).padStart(2, "0")
+                                         : String(GitHub.total).padStart(3, "0") + " / YEAR"
+                    color: Theme.ok
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
             }
-            Text
+
+            Row
             {
-                anchors.right: parent.right
-                // Hovering a day (grid or strip) shows its count, otherwise the year total
-                text: root.hoverDate ? Qt.formatDate(root.hoverDate, "yyyy-MM-dd") + " // "
-                                       + String(GitHub.countOn(root.hoverDate)).padStart(2, "0")
-                                     : String(GitHub.total).padStart(3, "0") + " / YEAR"
-                color: Theme.ok
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSize
+                id: strip
+                spacing: 1
+
+                // Monday 52 weeks before this week's Monday = first column
+                property var start:
+                {
+                    const monday = new Date(today.getFullYear(), today.getMonth(),
+                                            today.getDate() - (today.getDay() + 6) % 7)
+                    return new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 52 * 7)
+                }
+
+                function dateAt(column, row)
+                {
+                    return new Date(start.getFullYear(), start.getMonth(), start.getDate() + column * 7 + row)
+                }
+
+                // One handler for the whole strip: the mouse position says which square
+                HoverHandler
+                {
+                    onPointChanged:
+                    {
+                        const column = Math.floor(point.position.x / 5)
+                        const row = Math.floor(point.position.y / 5)
+                        const d = strip.dateAt(column, row)
+                        root.hoverDate = hovered && d <= today ? d : null
+                    }
+                    onHoveredChanged: if (!hovered) root.hoverDate = null
+                }
+
+                Repeater
+                {
+                    model: 53
+                    delegate: Column
+                    {
+                        id: column
+                        required property int index
+                        spacing: 1
+
+                        Repeater
+                        {
+                            model: 7
+                            delegate: Rectangle
+                            {
+                                required property int index
+                                property var date: strip.dateAt(column.index, index)
+
+                                width: 4
+                                height: 4
+                                visible: date <= today        // no squares in the future
+                                color: sameDay(date, today) ? Theme.active
+                                     : root.heatColor(GitHub.level(GitHub.countOn(date)), 1)
+                            }
+                        }
+                    }
+                }
             }
         }
 
-        Row
+                // --- Event view (a day is selected) ---
+        Column
         {
-            id: strip
-            spacing: 1
+            visible: root.selectedDate !== null
+            width: parent.width
+            spacing: Theme.unit / 2
 
-            // Monday 52 weeks before this week's Monday = first column
-            property var start:
+            // Header: date + that day's commits
+            Item
             {
-                const monday = new Date(today.getFullYear(), today.getMonth(),
-                                        today.getDate() - (today.getDay() + 6) % 7)
-                return new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 52 * 7)
-            }
+                width: parent.width
+                height: dayTitle.height
 
-            function dateAt(column, row)
-            {
-                return new Date(start.getFullYear(), start.getMonth(), start.getDate() + column * 7 + row)
-            }
-
-            // One handler for the whole strip: the mouse position says which square
-            HoverHandler
-            {
-                onPointChanged:
+                Text
                 {
-                    const column = Math.floor(point.position.x / 5)
-                    const row = Math.floor(point.position.y / 5)
-                    const d = strip.dateAt(column, row)
-                    root.hoverDate = hovered && d <= today ? d : null
+                    id: dayTitle
+                    text: root.selectedDate ? Qt.formatDate(root.selectedDate, "yyyy-MM-dd") + " // 予定" : ""
+                    color: Theme.info
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
                 }
-                onHoveredChanged: if (!hovered) root.hoverDate = null
+                Text
+                {
+                    anchors.right: parent.right
+                    text: root.selectedDate ? GitHub.countOn(root.selectedDate) + " COMMITS" : ""
+                    color: Theme.ok
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
             }
 
+            // The events
             Repeater
             {
-                model: 53
-                delegate: Column
+                model: root.selectedDate ? Events.forDay(root.selectedDate) : []
+                delegate: Item
                 {
-                    id: column
+                    id: event
+                    required property var modelData
                     required property int index
-                    spacing: 1
+                    width: parent.width
+                    height: deleteButton.height
 
-                    Repeater
+                    HoverHandler { id: eventHover }
+
+                    Text
                     {
-                        model: 7
-                        delegate: Rectangle
+                        anchors.left: parent.left
+                        anchors.right: deleteButton.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "▸ " + event.modelData
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                    }
+                    CutButton
+                    {
+                        id: deleteButton
+                        anchors.right: parent.right
+                        opacity: eventHover.hovered ? 1 : 0
+                        text: "DELETE"
+                        selected: true
+                        accent: Theme.warn
+                        onClicked:
                         {
-                            required property int index
-                            property var date: strip.dateAt(column.index, index)
-
-                            width: 4
-                            height: 4
-                            visible: date <= today        // no squares in the future
-                            color: sameDay(date, today) ? Theme.active
-                                 : root.heatColor(GitHub.level(GitHub.countOn(date)), 1)
+                            const date = root.selectedDate      // remember it while the question is open
+                            Prompt.confirm("CALENDAR // 削除", "DELETE \"" + event.modelData + "\"?", "",
+                                           () => Events.remove(date, event.index))
                         }
+                    }
+                }
+            }
+
+            // Type a new event: Enter adds it, Escape goes back
+            Item
+            {
+                width: parent.width
+                height: Theme.unit * 3
+
+                CutPanel
+                {
+                    anchors.fill: parent
+                    fill: Theme.panel
+                    stroke: newEvent.activeFocus ? Theme.info : Theme.line
+                }
+                Text
+                {
+                    id: promptMark
+                    text: ">"
+                    color: Theme.active
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.unit
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                TextInput
+                {
+                    id: newEvent
+                    anchors.left: promptMark.right
+                    anchors.right: parent.right
+                    anchors.margins: Theme.unit
+                    anchors.verticalCenter: parent.verticalCenter
+                    clip: true
+                    color: Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+
+                    onAccepted:
+                    {
+                        if (text.trim() !== "") Events.add(root.selectedDate, text.trim())
+                        text = ""
+                    }
+                    Keys.onEscapePressed: root.selectedDate = null
+
+                    // Placeholder while empty
+                    Text
+                    {
+                        visible: newEvent.text === ""
+                        text: "NEW EVENT, ENTER TO ADD"
+                        color: Theme.dim
+                        font: newEvent.font
                     }
                 }
             }

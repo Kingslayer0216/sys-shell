@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.components
 import qs.panels
 import qs
@@ -22,6 +23,8 @@ PanelWindow
         right: true
     }
     implicitHeight: Theme.barHeight
+        // Keyboard only while the calendar is open (for typing events)
+    WlrLayershell.keyboardFocus: calendarOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
 
 
