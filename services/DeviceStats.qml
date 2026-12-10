@@ -191,7 +191,7 @@ Singleton
     // Every 30 s: batteries change slowly
     Timer
     {
-        interval: 30000
+        interval: 10 * 60000
         running: true
         repeat: true
         triggeredOnStart: true
