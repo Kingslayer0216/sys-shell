@@ -15,7 +15,8 @@ PanelWindow
     property bool commsOpen: false
     property bool powerOpen: false
     property bool calendarOpen: false
-
+    property bool powerMenuOpen: false
+    
     anchors
     {
         top: true
@@ -34,13 +35,45 @@ PanelWindow
         precision: SystemClock.Seconds
     }
 
+            // --- Power button (far left) ---
+    CutPanel
+    {
+        id: powerPanel
+        anchors.fill: powerButton
+        anchors.margins: -Theme.unit
+        fill: Theme.bg
+        stroke: bar.powerMenuOpen ? Theme.warn : Theme.line
+    }
+
+    Row
+    {
+        id: powerButton
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.unit * 2
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.unit / 2
+
+        Text
+        {
+            text: "⏻"
+            color: powerHover.hovered || bar.powerMenuOpen ? Theme.warn : Theme.text
+            font.family: Theme.fontIcon
+            font.pixelSize: Theme.fontSize + 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        KanjiLabel { text: "終了"; anchors.verticalCenter: parent.verticalCenter }
+
+        TapHandler { onTapped: bar.powerMenuOpen = !bar.powerMenuOpen }
+        HoverHandler { id: powerHover; cursorShape: Qt.PointingHandCursor }
+    }
+
         // --- Left module: workspaces ---
     WorkspaceModule
     {
         id: leftPanel
         barScreen: bar.screen
-        anchors.left: parent.left
-        anchors.leftMargin: Theme.unit
+        anchors.left: powerPanel.right
+        anchors.leftMargin: Theme.unit * 4
         anchors.verticalCenter: parent.verticalCenter
     }
 
@@ -257,6 +290,24 @@ PanelWindow
     {
         anchors.left: commsPanel.right
         anchors.right: rightPanel.left
+        anchors.verticalCenter: parent.verticalCenter
+        height: 1
+        color: Theme.line
+    }
+            // --- POWER MENU popup (under the ⏻ button) ---
+    PowerMenu
+    {
+        anchor.window: bar
+        anchor.rect.x: powerPanel.x
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.powerMenuOpen
+        onDone: bar.powerMenuOpen = false
+    }
+
+    Rectangle   // power → workspaces
+    {
+        anchors.left: powerPanel.right
+        anchors.right: leftPanel.left
         anchors.verticalCenter: parent.verticalCenter
         height: 1
         color: Theme.line

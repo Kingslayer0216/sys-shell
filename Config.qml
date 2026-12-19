@@ -86,4 +86,7 @@ Singleton
     // Is there a screen with the telemetry role right now?
     readonly property bool hasTelemetryScreen:
         Quickshell.screens.some(s => screenRole(s) === "telemetry")
+            // The screen for things that should show only once (notifications): the first main screen
+    readonly property var mainScreen:
+        sortedScreens().find(s => screenRole(s) === "main") ?? Quickshell.screens[0]
 }

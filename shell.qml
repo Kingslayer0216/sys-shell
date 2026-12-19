@@ -31,5 +31,6 @@ ShellRoot
     // One input window for the whole shell (wifi passwords, BT PINs...)
     PromptWindow {}
     Launcher {}
+    NotificationPopups {}
 }
 
