@@ -7,6 +7,8 @@ import qs
 // Telemetry readouts for the second monitor. Data from SystemStats and NetworkStats.
 Row
 {
+    id: root
+    property bool compact: false
     spacing: Theme.unit * 2
 
     function pct(n) { return String(n).padStart(3, "0") + "%" }
@@ -39,5 +41,5 @@ Row
         anchors.verticalCenter: parent.verticalCenter
     }
 
-    Network { anchors.verticalCenter: parent.verticalCenter }
+    Network { compact: root.compact; anchors.verticalCenter: parent.verticalCenter }
 }

@@ -41,6 +41,7 @@ PanelWindow
         anchors.left: workspaces.right
         anchors.leftMargin: Theme.unit * 5      // 4 units gap + 1 for the box's padding
         anchors.verticalCenter: parent.verticalCenter
+        compact: telemetryBar.width < 1400
     }
     
         // --- Connecting line ---
