@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.services
+
 import qs.components
 import qs.panels
 import qs
@@ -13,10 +15,10 @@ PanelWindow
     property bool monitorOpen: false
     property bool soundOpen: false
     property bool commsOpen: false
-    property bool powerOpen: false
+    readonly property bool powerMenuOpen: Session.open && Session.screen === bar.screen
     property bool calendarOpen: false
-    property bool powerMenuOpen: false
-    
+    property bool powerOpen: false
+
     anchors
     {
         top: true
@@ -63,7 +65,7 @@ PanelWindow
         }
         KanjiLabel { text: "終了"; anchors.verticalCenter: parent.verticalCenter }
 
-        TapHandler { onTapped: bar.powerMenuOpen = !bar.powerMenuOpen }
+        TapHandler { onTapped: Session.toggle(bar.screen) }
         HoverHandler { id: powerHover; cursorShape: Qt.PointingHandCursor }
     }
 
@@ -301,7 +303,7 @@ PanelWindow
         anchor.rect.x: powerPanel.x
         anchor.rect.y: bar.height + Theme.unit
         visible: bar.powerMenuOpen
-        onDone: bar.powerMenuOpen = false
+        onDone: Session.close()
     }
 
     Rectangle   // power → workspaces
