@@ -16,14 +16,16 @@ PopupWindow
     color: "transparent"
 
     // name, kanji, the question asked, the command run on YES, and whether it's a "hard" one (red)
-    property var actions: [
-        { name: "SUSPEND",  kanji: "休止",   hard: false,
+       property var actions: [
+        { name: "LOCK",     kanji: "施錠",   hard: false, lock: true,
+          question: "", command: [] },
+        { name: "SUSPEND",  kanji: "休止",   hard: false, lock: true,
           question: "SUSPEND THE COMPUTER?",
           command: ["systemctl", "suspend"] },
         { name: "LOGOUT",   kanji: "退出",   hard: false,
           question: "LOG OUT? OPEN APPS WILL CLOSE.",
           // hyprshutdown closes apps nicely; plain exit if it isn't installed
-          command: ["sh", "-c", "command -v hyprshutdown >/dev/null && hyprshutdown || hyprctl dispatch exit"] },
+          command: ["sh", "-c", "command -v hyprshutdown >/dev/null && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"] },
         { name: "REBOOT",   kanji: "再起動", hard: true,
           question: "RESTART THE COMPUTER?",
           command: ["systemctl", "reboot"] },
@@ -32,11 +34,30 @@ PopupWindow
           command: ["systemctl", "poweroff"] }
     ]
 
-    function run(action)
+        function run(action)
     {
         root.done()
-        Prompt.confirm("POWER // 終了", action.question, "",
-                       () => Quickshell.execDetached(action.command))
+
+        // LOCK: no question, just lock
+        if (action.command.length === 0)
+        {
+            Session.lock()
+            return
+        }
+
+        Prompt.confirm("POWER // 終了", action.question, "", () =>
+        {
+            if (action.lock)
+            {
+                // Lock first, then sleep 1 s later, so the lock is up before the screen goes dark
+                Session.lock()
+                Quickshell.execDetached(["sh", "-c", "sleep 1; " + action.command.join(" ")])
+            }
+            else
+            {
+                Quickshell.execDetached(action.command)
+            }
+        })
     }
 
     CutPanel

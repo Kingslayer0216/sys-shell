@@ -26,6 +26,14 @@ Singleton
     {
         open = false
     }
+        // Anyone can ask for a lock (the power menu, SUSPEND); LockScreen listens
+    signal lockRequested()
+
+    function lock()
+    {
+        open = false
+        lockRequested()
+    }
 
     // Power button, SUPER + X, CTRL + ALT + Delete (keybinds.lua sends quickshell:session)
     GlobalShortcut

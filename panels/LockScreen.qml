@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pam
 import qs.components
 import qs
+import qs.services
 
 // Lock screen, opened with SUPER + L (keybinds.lua sends quickshell:lock).
 // Unlocks with your normal login password, checked by PAM (the same check as the login screen).
@@ -20,6 +21,12 @@ Scope
         name: "lock"
         description: "Lock the screen"
         onPressed: lock.locked = true
+    }
+        // LOCK in the power menu, and SUSPEND (locks before it sleeps)
+    Connections
+    {
+        target: Session
+        function onLockRequested() { lock.locked = true }
     }
 
     // Enter in the password field

@@ -17,13 +17,19 @@ ShellRoot
             MainBar
             {
                 screen: modelData
-                visible: role !== "telemetry"
+                visible: role !== "telemetry" && role !== "media"
             }
 
             TelemetryBar
             {
                 screen: modelData
                 visible: role === "telemetry"
+            }
+
+            MediaBar
+            {
+                screen: modelData
+                visible: role === "media"
             }
         }
     }
@@ -34,4 +40,3 @@ ShellRoot
     LockScreen {}
     NotificationPopups {}
 }
-
