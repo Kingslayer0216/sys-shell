@@ -9,7 +9,7 @@ Shape
     width: 40
     height: 20
     property color fill: Theme.active
-    property color stroke: Theme.line
+    property color stroke: root.activeFocus ? Theme.info : Theme.line      // cyan frame = where Tab is
     property int cut: 5
 
     ShapePath

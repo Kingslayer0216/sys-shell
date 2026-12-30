@@ -13,6 +13,11 @@ Item
 
     implicitWidth: label.implicitWidth + Theme.unit * 2
     implicitHeight: Theme.unit * 2.5
+        // Keyboard: Tab moves here, Enter or Space presses it (in windows that take the keyboard)
+    activeFocusOnTab: true
+    Keys.onReturnPressed: root.clicked()
+    Keys.onEnterPressed: root.clicked()
+    Keys.onSpacePressed: root.clicked()
 
     CutPanel
     {

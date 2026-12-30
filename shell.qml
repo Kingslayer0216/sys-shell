@@ -38,5 +38,6 @@ ShellRoot
     PromptWindow {}
     Launcher {}
     LockScreen {}
+    CaptureBar {}
     NotificationPopups {}
 }

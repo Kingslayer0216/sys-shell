@@ -55,6 +55,41 @@ Row
         id: pwTracker
         objects: [Pipewire.defaultAudioSink]
     }
+    
+    // --- Capture: camera button, or REC + time while recording (click to stop) ---
+    Row
+    {
+        spacing: Theme.unit / 2
+        anchors.verticalCenter: parent.verticalCenter
+
+        KanjiLabel { text: "撮影"; anchors.verticalCenter: parent.verticalCenter }
+        Text
+        {
+            text: Capture.recording ? "● REC " + Capture.recordTime() : "\uf030"     // \uf030 = camera icon
+            color: Capture.recording ? Theme.warn : captureHover.hovered ? Theme.active : Theme.text
+            font.family: Capture.recording ? Theme.font : Theme.fontIcon
+            font.pixelSize: Theme.fontSize
+            anchors.verticalCenter: parent.verticalCenter
+
+            SequentialAnimation on opacity       // REC blinks
+            {
+                running: Capture.recording
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.3; duration: 600 }
+                NumberAnimation { to: 1.0; duration: 600 }
+            }
+        }
+
+        TapHandler
+        {
+            onTapped:
+            {
+                if (Capture.recording) Capture.stop()
+                else Capture.barOpen = !Capture.barOpen
+            }
+        }
+        HoverHandler { id: captureHover; cursorShape: Qt.PointingHandCursor }
+    }
 
     // --- VOL ---
     Readout
