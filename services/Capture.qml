@@ -42,23 +42,28 @@ Singleton
     {
         id: startDelay
         interval: 250
-        onTriggered: start()
+        // Not "start()": inside a Timer that name means the Timer's own start
+        onTriggered: runCapture()
     }
 
-    function start()
+    function runCapture()
     {
         const script = Quickshell.shellDir + "/scripts/capture.sh"
+        console.log("capture: running", mode, target, "with", script)
+
         if (mode === "snip")
         {
-            snipper.command = [script, "snip", target].concat(edit ? ["edit"] : [])
+            // "bash script ..." instead of "script ...": works even if the file isn't executable
+            snipper.command = ["bash", script, "snip", target].concat(edit ? ["edit"] : [])
             snipper.running = true
+            console.log("capture: started:", snipper.running)
         }
         else
         {
             let options = []
             if (pcAudio) options.push("pc")
             if (mic) options.push("mic")
-            recorder.command = [script, "record", target].concat(options)
+            recorder.command = ["bash", script, "record", target].concat(options)
             recordSeconds = 0
             recorder.running = true
         }
@@ -70,12 +75,20 @@ Singleton
         if (recorder.running) recorder.signal(2)
     }
 
-    Process { id: snipper }
+    Process
+    {
+        id: snipper
+        // Show the script's errors in the qs log
+        stderr: StdioCollector { onStreamFinished: if (text !== "") console.warn("capture:", text) }
+            onExited: (code) => console.log("capture: snip ended with code", code)
+    }
 
     Process
     {
         id: recorder
         property string file: ""
+
+        stderr: StdioCollector { onStreamFinished: if (text !== "") console.warn("capture:", text) }
 
         // The script prints where the video goes, right before recording starts
         stdout: SplitParser { onRead: (line) => recorder.file = line }

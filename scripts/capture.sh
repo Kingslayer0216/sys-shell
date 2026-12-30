@@ -9,6 +9,10 @@
 # Escape while picking a region or window cancels (exit 1).
 set -euo pipefail
 
+# No input from whoever started us. slurp reads boxes from stdin when it isn't a
+# terminal, and the shell's pipe never closes: slurp would wait on it forever, invisibly.
+exec < /dev/null
+
 action=${1:-}
 target=${2:-}
 shift 2 || true
@@ -38,11 +42,13 @@ window_boxes()
 }
 
 # Let the user pick a region or window. $1 = how slurp prints it.
+# Colors: dim the screen so it's clear slurp is waiting, orange box like the HUD
 pick()
 {
+    local look=(-b "#0b0d1288" -c "#ff6a00ff" -s "#ff6a0022" -w 2)
     case $target in
-        region) slurp -f "$1" ;;
-        window) window_boxes | slurp -r -f "$1" ;;     # -r: only the boxes given
+        region) slurp "${look[@]}" -f "$1" ;;
+        window) window_boxes | slurp "${look[@]}" -r -f "$1" ;;     # -r: only the boxes given
     esac
 }
 
