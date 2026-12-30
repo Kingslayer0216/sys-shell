@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import qs
 
 // Screenshots and recordings. CaptureBar picks what to do; this runs scripts/capture.sh.
 // SUPER + SHIFT + S opens the bar, SUPER + SHIFT + R stops a recording (keybinds.lua sends both).
@@ -10,6 +11,7 @@ Singleton
 {
     // --- What the capture bar has picked ---
     property bool barOpen: false
+    property var barScreen: null            // the screen whose camera button opened the bar
     property string mode: "snip"            // "snip" or "record"
     property string target: "region"        // "region", "window", "screen" or "all"
     property bool edit: true                // snip: open the editor (satty) after
@@ -48,15 +50,12 @@ Singleton
 
     function runCapture()
     {
+        // "bash script ..." instead of "script ...": works even if the file isn't executable
         const script = Quickshell.shellDir + "/scripts/capture.sh"
-        console.log("capture: running", mode, target, "with", script)
-
         if (mode === "snip")
         {
-            // "bash script ..." instead of "script ...": works even if the file isn't executable
             snipper.command = ["bash", script, "snip", target].concat(edit ? ["edit"] : [])
             snipper.running = true
-            console.log("capture: started:", snipper.running)
         }
         else
         {
@@ -67,6 +66,15 @@ Singleton
             recordSeconds = 0
             recorder.running = true
         }
+    }
+
+    // Right click on a camera button: snip the main screen (where games run) right away,
+    // no bar, no editor. The file still lands in Screenshots and on the clipboard.
+    function quickSnip()
+    {
+        const script = Quickshell.shellDir + "/scripts/capture.sh"
+        snipper.command = ["bash", script, "snip", "output", Config.mainScreen.name]
+        snipper.running = true
     }
 
     // SIGINT (2) = what Ctrl+C sends: gpu-screen-recorder saves the video and quits
@@ -80,7 +88,6 @@ Singleton
         id: snipper
         // Show the script's errors in the qs log
         stderr: StdioCollector { onStreamFinished: if (text !== "") console.warn("capture:", text) }
-            onExited: (code) => console.log("capture: snip ended with code", code)
     }
 
     Process

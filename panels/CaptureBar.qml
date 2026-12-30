@@ -11,7 +11,7 @@ import qs
 PanelWindow
 {
     id: root
-    screen: Config.mainScreen
+    screen: Capture.barScreen ?? Config.mainScreen     // opens on the screen you clicked
     visible: Capture.barOpen
 
     anchors.top: true                   // only the top: the bar sits centered under the main bar

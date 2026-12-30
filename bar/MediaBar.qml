@@ -195,4 +195,21 @@ PanelWindow
         height: 1
         color: Theme.line
     }
+            // --- Capture button (right edge) ---
+    CutPanel
+    {
+        id: capturePanel
+        anchors.fill: captureButton
+        anchors.margins: -Theme.unit
+        fill: Theme.bg
+        stroke: Theme.line
+    }
+
+    CaptureButton
+    {
+        id: captureButton
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.unit * 2
+        anchors.verticalCenter: parent.verticalCenter
+    }
 }

@@ -2,6 +2,7 @@
 # sys-shell capture: screenshots and screen recordings.
 #
 #   capture.sh snip   region|window|screen|all   [edit]
+#   capture.sh snip   output <monitor>           (one named monitor, e.g. DP-1: the quick game snip)
 #   capture.sh record region|window|screen       [pc] [mic]
 #
 # Snips go to ~/Pictures/Screenshots and the clipboard ("edit" opens satty first).
@@ -15,6 +16,7 @@ exec < /dev/null
 
 action=${1:-}
 target=${2:-}
+monitor=${3:-}                  # only for "output"
 shift 2 || true
 opts=" $* "                     # the rest, e.g. " edit " or " pc mic "
 
@@ -61,6 +63,7 @@ if [ "$action" = snip ]; then
                        grim -g "$geo" "$file" ;;
         screen)        grim -o "$(focused_monitor)" "$file" ;;
         all)           grim "$file" ;;
+        output)        grim -o "$monitor" "$file" ;;
         *)             echo "snip: unknown target '$target'" >&2; exit 2 ;;
     esac
 
