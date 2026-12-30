@@ -54,7 +54,7 @@ PanelWindow
 
         Text
         {
-            text: "CAPTURE // 撮影"
+            text: Labels.title("CAPTURE", "capture")
             color: Capture.mode === "record" ? Theme.warn : Theme.active
             font.family: Theme.font
             font.pixelSize: Theme.fontSize

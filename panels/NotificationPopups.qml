@@ -120,7 +120,7 @@ PanelWindow
                             font.pixelSize: Theme.fontSize - 1
                             font.letterSpacing: 2
                         }
-                        KanjiLabel { text: card.critical ? "// 警告" : "// 通知" }
+                        KanjiLabel { text: Labels.get(card.critical ? "warning" : "notify") === "" ? "" : "// " + Labels.get(card.critical ? "warning" : "notify") }
                     }
 
                     Text

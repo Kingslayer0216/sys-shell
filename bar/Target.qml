@@ -16,7 +16,7 @@ Row
 
     HoverHandler { id: hover }
 
-    KanjiLabel { id: kanji; text: "目標"; anchors.verticalCenter: parent.verticalCenter }
+    KanjiLabel { id: kanji; text: Labels.get("target"); anchors.verticalCenter: parent.verticalCenter }
     Text
     {
         id: tgtLabel
@@ -31,7 +31,7 @@ Row
         text: ToplevelManager.activeToplevel?.title ?? "NO TARGET"
         color: ToplevelManager.activeToplevel ? Theme.text : Theme.warn
         width: Math.max(0, Math.min(implicitWidth, 400,
-                       root.maxWidth - kanji.width - tgtLabel.width - root.spacing * 2
+                       root.maxWidth - (kanji.visible ? kanji.width + root.spacing : 0) - tgtLabel.width - root.spacing
                        - (media.visible ? media.width + root.spacing : 0)))
         scrolling: hover.hovered
         anchors.verticalCenter: parent.verticalCenter
@@ -55,7 +55,7 @@ Row
             color: Theme.line
             anchors.verticalCenter: parent.verticalCenter
         }
-        KanjiLabel { text: "音楽"; anchors.verticalCenter: parent.verticalCenter }
+        KanjiLabel { text: Labels.get("music"); anchors.verticalCenter: parent.verticalCenter }
 
         // Play / pause button
         Text

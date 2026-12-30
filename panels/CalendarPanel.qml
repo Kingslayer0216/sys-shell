@@ -73,7 +73,9 @@ PopupWindow
         return 1 + Math.round(((thursday - jan4) / 86400000 - 3 + (jan4.getDay() + 6) % 7) / 7)
     }
 
-    property var dayKanji: ["月", "火", "水", "木", "金", "土", "日"]
+    // Day names: Japanese, or English letters when labels are off
+    property var dayKanji: Labels.style === "off" ? ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+                                                  : ["月", "火", "水", "木", "金", "土", "日"]
     property int cell: Theme.unit * 4       // size of one day square
 
         // Only ticks while the popup is open. Hours is enough to catch midnight.
@@ -124,7 +126,7 @@ PopupWindow
             Text
             {
                 id: title
-                text: "CALENDAR // 暦"
+                text: Labels.title("CALENDAR", "calendar")
                 color: Theme.active
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
@@ -168,7 +170,7 @@ PopupWindow
                 }
                 KanjiLabel
                 {
-                    text: monthKanji[shownMonth]
+                    text: Labels.style === "off" ? "" : monthKanji[shownMonth]
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -189,7 +191,7 @@ PopupWindow
                 Text
                 {
                     width: cell
-                    text: "週"
+                    text: Labels.get("week") || "WK"
                     color: Theme.dim
                     font.family: Theme.fontJp
                     font.pixelSize: Theme.fontSize - 2
@@ -341,7 +343,7 @@ PopupWindow
                 Text
                 {
                     id: commitTitle
-                    text: "COMMITS // 記録"
+                    text: Labels.title("COMMITS", "commits")
                     color: Theme.active
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
@@ -436,7 +438,7 @@ PopupWindow
                 Text
                 {
                     id: dayTitle
-                    text: root.selectedDate ? Qt.formatDate(root.selectedDate, "yyyy-MM-dd") + " // 予定" : ""
+                    text: root.selectedDate ? Labels.title(Qt.formatDate(root.selectedDate, "yyyy-MM-dd"), "events") : ""
                     color: Theme.info
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
@@ -487,7 +489,7 @@ PopupWindow
                         onClicked:
                         {
                             const date = root.selectedDate      // remember it while the question is open
-                            Prompt.confirm("CALENDAR // 削除", "DELETE \"" + event.modelData + "\"?", "",
+                            Prompt.confirm(Labels.title("CALENDAR", "delete"), "DELETE \"" + event.modelData + "\"?", "",
                                            () => Events.remove(date, event.index))
                         }
                     }

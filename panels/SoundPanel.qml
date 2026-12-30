@@ -46,7 +46,7 @@ PopupWindow
             Text
             {
                 id: title
-                text: "AUDIO // 音量"
+                text: Labels.title("AUDIO", "volume")
                 color: Theme.active
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
@@ -85,7 +85,7 @@ PopupWindow
 
             KanjiLabel
             {
-                text: audio?.muted ? "消音" : "出力"
+                text: Labels.get(audio?.muted ? "mute" : "output")
                 color: audio?.muted ? Theme.warn : Theme.kanji
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -93,7 +93,7 @@ PopupWindow
         // --- Output devices ---
         Text
         {
-            text: "OUTPUT // 出力"
+            text: Labels.title("OUTPUT", "output")
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: Theme.fontSize

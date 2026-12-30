@@ -2,7 +2,7 @@ import QtQuick
 import qs
 
 // One bar readout: kanji + label + value (+ an optional second value).
-//   Readout { kanji: "処理"; label: "CPU"; value: "012%"; value2: "045°C" }
+//   Readout { kanji: Labels.get("cpu"); label: "CPU"; value: "012%"; value2: "045°C" }
 Row
 {
     id: root

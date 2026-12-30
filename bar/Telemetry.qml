@@ -16,20 +16,20 @@ Row
 
     Readout
     {
-        kanji: "処理"; label: "CPU"
+        kanji: Labels.get("cpu"); label: "CPU"
         value: pct(SystemStats.cpu);       valueColor: Theme.loadColor(SystemStats.cpu, 70, 90)
         value2: temp(SystemStats.cpuTemp); value2Color: Theme.loadColor(SystemStats.cpuTemp, 70, 85)
         anchors.verticalCenter: parent.verticalCenter
     }
     Readout
     {
-        kanji: "記憶"; label: "MEM"
+        kanji: Labels.get("mem"); label: "MEM"
         value: pct(SystemStats.mem); valueColor: Theme.loadColor(SystemStats.mem, 70, 90)
         anchors.verticalCenter: parent.verticalCenter
     }
     Readout
     {
-        kanji: "映像"; label: "GPU"
+        kanji: Labels.get("gpu"); label: "GPU"
         value: pct(SystemStats.gpuLoad);   valueColor: Theme.loadColor(SystemStats.gpuLoad, 70, 90)
         value2: temp(SystemStats.gpuTemp); value2Color: Theme.loadColor(SystemStats.gpuTemp, 75, 90)
         anchors.verticalCenter: parent.verticalCenter

@@ -26,7 +26,7 @@ Row
         return "\u{F0FB0}"                              // generic device
     }
 
-    KanjiLabel { text: "電源"; anchors.verticalCenter: parent.verticalCenter }
+    KanjiLabel { text: Labels.get("power"); anchors.verticalCenter: parent.verticalCenter }
 
     Repeater
     {

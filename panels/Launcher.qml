@@ -175,7 +175,7 @@ PanelWindow
             Text
             {
                 id: launchTitle
-                text: "LAUNCH // 起動"
+                text: Labels.title("LAUNCH", "launch")
                 color: Theme.active
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize

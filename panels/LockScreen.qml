@@ -85,7 +85,7 @@ Scope
                 Text
                 {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "SYSTEM LOCKED // 施錠"
+                    text: Labels.title("SYSTEM LOCKED", "lock")
                     color: Theme.warn
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize * 2
@@ -149,7 +149,7 @@ Scope
                 Text
                 {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "ACCESS DENIED // 拒否"
+                    text: Labels.title("ACCESS DENIED", "denied")
                     visible: root.failed
                     color: Theme.warn
                     font.family: Theme.font

@@ -12,7 +12,7 @@ Row
 {
     spacing: Theme.unit / 2
 
-    KanjiLabel { text: "撮影"; anchors.verticalCenter: parent.verticalCenter }
+    KanjiLabel { text: Labels.get("capture"); anchors.verticalCenter: parent.verticalCenter }
     Text
     {
         text: Capture.recording ? "● REC " + Capture.recordTime() : "\uf030"     // \uf030 = camera icon

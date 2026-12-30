@@ -71,7 +71,7 @@ PanelWindow
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        KanjiLabel { text: "音楽"; anchors.verticalCenter: parent.verticalCenter }
+        KanjiLabel { text: Labels.get("music"); anchors.verticalCenter: parent.verticalCenter }
 
         // No player at all
         Text

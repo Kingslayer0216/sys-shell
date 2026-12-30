@@ -13,7 +13,7 @@ Row
 
     Readout
     {
-        kanji: "通信"; label: "NET"
+        kanji: Labels.get("net"); label: "NET"
         value: NetworkStats.netName
         valueColor: NetworkStats.online ? Theme.text : Theme.warn
         anchors.verticalCenter: parent.verticalCenter

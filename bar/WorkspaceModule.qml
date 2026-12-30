@@ -51,7 +51,7 @@ Item
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        KanjiLabel { text: "作業"; anchors.verticalCenter: parent.verticalCenter }
+        KanjiLabel { text: Labels.get("work"); anchors.verticalCenter: parent.verticalCenter }
 
         Repeater
         {

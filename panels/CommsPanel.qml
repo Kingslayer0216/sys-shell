@@ -40,7 +40,7 @@ PopupWindow
 
         Text
         {
-            text: "COMMS // 通信"
+            text: Labels.title("COMMS", "net")
             color: Theme.active
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
@@ -74,7 +74,7 @@ PopupWindow
                 }
                 KanjiLabel
                 {
-                    text: "無線"
+                    text: Labels.get("wireless")
                     color: root.adapter?.enabled ? Theme.kanji : Theme.line
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -191,7 +191,7 @@ PopupWindow
                         onClicked:
                         {
                             const device = modelData
-                            Prompt.confirm("BLUETOOTH // 削除",
+                            Prompt.confirm(Labels.title("BLUETOOTH", "delete"),
                                            "FORGET " + device.name.toUpperCase() + "? IT WILL HAVE TO PAIR AGAIN.", "",
                                            () => device.forget())
                         }
@@ -202,7 +202,7 @@ PopupWindow
             KanjiLabel
             {
                 visible: root.adapter?.discovering ?? false
-                text: "FOUND // 発見"
+                text: Labels.title("FOUND", "found")
                 color: Theme.dim
             }
 
@@ -350,7 +350,7 @@ PopupWindow
                 }
                 KanjiLabel
                 {
-                    text: "電波"
+                    text: Labels.get("wifi")
                     color: Wifi.enabled ? Theme.kanji : Theme.line
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -396,7 +396,7 @@ PopupWindow
                     function askPassword()
                     {
                         const ssid = modelData.ssid
-                        Prompt.ask("WIFI // 暗号", "PASSWORD FOR " + ssid.toUpperCase(), true,
+                        Prompt.ask(Labels.title("WIFI", "password"), "PASSWORD FOR " + ssid.toUpperCase(), true,
                                    (password) => Wifi.connectWithPassword(ssid, password))
                     }
 
@@ -503,7 +503,7 @@ PopupWindow
                         onClicked:
                         {
                             const ssid = modelData.ssid
-                            Prompt.confirm("WIFI // 削除",
+                            Prompt.confirm(Labels.title("WIFI", "delete"),
                                            "FORGET " + ssid.toUpperCase() + "? THE SAVED PASSWORD IS DELETED.", "",
                                            () => Wifi.forget(ssid))
                         }

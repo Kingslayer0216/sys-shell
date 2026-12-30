@@ -62,7 +62,7 @@ Row
     // --- VOL ---
     Readout
     {
-        kanji: "音量"; label: "VOL"
+        kanji: Labels.get("volume"); label: "VOL"
         value: String(vol).padStart(3, "0") + "%"
         valueColor: vol > 90 ? Theme.warn : vol > 60 ? Theme.active : Theme.text
         anchors.verticalCenter: parent.verticalCenter
@@ -75,7 +75,7 @@ Row
     Readout
     {
         visible: !Config.hasTelemetryScreen
-        kanji: "処理"; label: "CPU"
+        kanji: Labels.get("cpu"); label: "CPU"
         value: String(cpu).padStart(3, "0") + "%"
         valueColor: Theme.loadColor(cpu, 70, 90)
         anchors.verticalCenter: parent.verticalCenter
@@ -83,7 +83,7 @@ Row
     Readout
     {
         visible: !Config.hasTelemetryScreen
-        kanji: "記憶"; label: "MEM"
+        kanji: Labels.get("mem"); label: "MEM"
         value: String(mem).padStart(3, "0") + "%"
         valueColor: Theme.loadColor(mem, 70, 90)
         anchors.verticalCenter: parent.verticalCenter
@@ -95,7 +95,7 @@ Row
         spacing: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
 
-        KanjiLabel { text: "状態"; anchors.verticalCenter: parent.verticalCenter }
+        KanjiLabel { text: Labels.get("status"); anchors.verticalCenter: parent.verticalCenter }
         Rectangle
         {
             width: 6

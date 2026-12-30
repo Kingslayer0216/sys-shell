@@ -22,7 +22,7 @@ PopupWindow
     Text
     {
         id: header
-        text: "MONITOR // 監視"
+        text: Labels.title("MONITOR", "monitor")
         color: Theme.active
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
@@ -63,7 +63,7 @@ PopupWindow
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
                 }
-                KanjiLabel { text: "輝度"; anchors.verticalCenter: parent.verticalCenter }
+                KanjiLabel { text: Labels.get("brightness"); anchors.verticalCenter: parent.verticalCenter }
                 Text
                 {
                     text: String(Math.round(Brightness.value * 100)).padStart(3, "0") + "%"

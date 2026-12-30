@@ -17,19 +17,19 @@ PopupWindow
 
     // name, kanji, the question asked, the command run on YES, and whether it's a "hard" one (red)
        property var actions: [
-        { name: "LOCK",     kanji: "施錠",   hard: false, lock: true,
+        { name: "LOCK",     kanji: Labels.get("lock"), hard: false, lock: true,
           question: "", command: [] },
-        { name: "SUSPEND",  kanji: "休止",   hard: false, lock: true,
+        { name: "SUSPEND",  kanji: Labels.get("suspend"), hard: false, lock: true,
           question: "SUSPEND THE COMPUTER?",
           command: ["systemctl", "suspend"] },
-        { name: "LOGOUT",   kanji: "退出",   hard: false,
+        { name: "LOGOUT",   kanji: Labels.get("logout"), hard: false,
           question: "LOG OUT? OPEN APPS WILL CLOSE.",
           // hyprshutdown closes apps nicely; plain exit if it isn't installed
           command: ["sh", "-c", "command -v hyprshutdown >/dev/null && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"] },
-        { name: "REBOOT",   kanji: "再起動", hard: true,
+        { name: "REBOOT",   kanji: Labels.get("reboot"), hard: true,
           question: "RESTART THE COMPUTER?",
           command: ["systemctl", "reboot"] },
-        { name: "SHUTDOWN", kanji: "停止",   hard: true,
+        { name: "SHUTDOWN", kanji: Labels.get("poweroff"), hard: true,
           question: "SHUT DOWN THE COMPUTER?",
           command: ["systemctl", "poweroff"] }
     ]
@@ -45,7 +45,7 @@ PopupWindow
             return
         }
 
-        Prompt.confirm("POWER // 終了", action.question, "", () =>
+        Prompt.confirm(Labels.title("POWER", "shutdown"), action.question, "", () =>
         {
             if (action.lock)
             {
@@ -78,7 +78,7 @@ PopupWindow
 
         Text
         {
-            text: "SYSTEM // 終了"
+            text: Labels.title("SYSTEM", "shutdown")
             color: Theme.warn
             font.family: Theme.font
             font.pixelSize: Theme.fontSize

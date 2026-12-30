@@ -24,6 +24,9 @@ Singleton {
     readonly property var monitorColors: [monitor1, monitor2, monitor3, monitor4]
     readonly property int kanjiOffset: 1
 
+    // Japanese labels: "kanji", "katakana", "mix" or "off" (see Labels.qml)
+    readonly property string labelStyle: "mix"
+
     // --- Fonts ---
     readonly property string font: "Share Tech Mono"
     readonly property string fontJp: "Noto Sans CJK JP"

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 // Bluetooth pairing agent: BlueZ asks it when pairing needs you (PIN, number, match, allow).
 // scripts/bt-agent.py does the D-Bus part; this turns its questions into prompts
@@ -64,36 +65,36 @@ Singleton
 
         // Type a PIN code (old devices, often 0000 or 1234)
         case "pin":
-            Prompt.ask("BLUETOOTH // 暗証", "PIN CODE FOR " + name, false,
+            Prompt.ask(Labels.title("BLUETOOTH", "pin"), "PIN CODE FOR " + name, false,
                        (text) => reply("ok " + text), () => reply("no"))
             break
 
         // Type the 6-digit number the DEVICE shows (the Flipper does this)
         case "passkey":
-            Prompt.askNumber("BLUETOOTH // 暗証", "TYPE THE NUMBER SHOWN ON " + name,
+            Prompt.askNumber(Labels.title("BLUETOOTH", "pin"), "TYPE THE NUMBER SHOWN ON " + name,
                              (text) => reply("ok " + text), () => reply("no"))
             break
 
         // Both sides show a number: do they match? (phones do this)
         case "confirm":
-            Prompt.confirm("BLUETOOTH // 照合", "DOES " + name + " SHOW THIS NUMBER?", group(msg.passkey),
+            Prompt.confirm(Labels.title("BLUETOOTH", "confirm"), "DOES " + name + " SHOW THIS NUMBER?", group(msg.passkey),
                            () => reply("ok"), () => reply("no"))
             break
 
         // Just yes / no
         case "authorize":
-            Prompt.confirm("BLUETOOTH // 許可", "ALLOW " + name + " TO PAIR?", "",
+            Prompt.confirm(Labels.title("BLUETOOTH", "allow"), "ALLOW " + name + " TO PAIR?", "",
                            () => reply("ok"), () => reply("no"))
             break
 
         case "service":
-            Prompt.confirm("BLUETOOTH // 許可", "ALLOW " + name + " TO CONNECT?", "",
+            Prompt.confirm(Labels.title("BLUETOOTH", "allow"), "ALLOW " + name + " TO CONNECT?", "",
                            () => reply("ok"), () => reply("no"))
             break
 
         // WE show a number, you type it on the device (keyboards do this)
         case "display":
-            Prompt.info("BLUETOOTH // 表示", "TYPE THIS ON " + name + ", THEN ENTER", group(msg.passkey))
+            Prompt.info(Labels.title("BLUETOOTH", "display"), "TYPE THIS ON " + name + ", THEN ENTER", group(msg.passkey))
             break
 
         // The device gave up: close the question without answering

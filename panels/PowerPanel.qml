@@ -34,7 +34,7 @@ PopupWindow
     Text
     {
         id: header
-        text: "POWER // 電源"
+        text: Labels.title("POWER", "power")
         color: Theme.active
         font.family: Theme.font
         font.pixelSize: Theme.fontSize

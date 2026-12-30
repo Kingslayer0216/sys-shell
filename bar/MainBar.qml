@@ -63,7 +63,7 @@ PanelWindow
             font.pixelSize: Theme.fontSize + 2
             anchors.verticalCenter: parent.verticalCenter
         }
-        KanjiLabel { text: "終了"; anchors.verticalCenter: parent.verticalCenter }
+        KanjiLabel { text: Labels.get("shutdown"); anchors.verticalCenter: parent.verticalCenter }
 
         TapHandler { onTapped: Session.toggle(bar.screen) }
         HoverHandler { id: powerHover; cursorShape: Qt.PointingHandCursor }
@@ -185,7 +185,7 @@ PanelWindow
     KanjiLabel
     {
         id: clockLabel
-        text: "時刻"
+        text: Labels.get("clock")
         anchors.right: clockText.left
         anchors.rightMargin: Theme.unit / 2
         anchors.verticalCenter: parent.verticalCenter
