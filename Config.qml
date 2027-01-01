@@ -89,4 +89,8 @@ Singleton
             // The screen for things that should show only once (notifications): the first main screen
     readonly property var mainScreen:
         sortedScreens().find(s => screenRole(s) === "main") ?? Quickshell.screens[0]
+
+            // Dashboard tabs, in order. Remove a name to hide that tab, move one to reorder.
+            // All of them: home, media, alerts, week, focus, wall, system
+    readonly property var dashboardTabs: ["home", "media", "alerts", "week", "focus", "wall", "system"]
 }

@@ -18,7 +18,7 @@ PanelWindow
     readonly property bool powerMenuOpen: Session.open && Session.screen === bar.screen
     property bool calendarOpen: false
     property bool powerOpen: false
-
+    property bool dashboardOpen: false
     anchors
     {
         top: true
@@ -126,6 +126,7 @@ PanelWindow
         anchors.centerIn: middleSpace
         maxWidth: middleSpace.width - Theme.unit * 8
         visible: maxWidth > 120                           // too little room: hide
+        onClicked: bar.dashboardOpen = !bar.dashboardOpen
     }
 
         // --- Right module: readouts + clock ---
@@ -258,6 +259,14 @@ PanelWindow
         anchor.rect.x: islandPanel.x
         anchor.rect.y: bar.height + Theme.unit
         visible: bar.powerOpen
+    }
+            // --- DASHBOARD popup (centered under the target) ---
+    Dashboard
+    {
+        anchor.window: bar
+        anchor.rect.x: centerPanel.x + centerPanel.width / 2 - implicitWidth / 2
+        anchor.rect.y: bar.height + Theme.unit
+        visible: bar.dashboardOpen
     }
 
     // --- Connecting lines ---

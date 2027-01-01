@@ -13,6 +13,7 @@ Row
 
     // How wide this module may be (set by the bar). The title shrinks to fit.
     property real maxWidth: 600
+    signal clicked()                    // click the title: open the dashboard
 
     HoverHandler { id: hover }
 
@@ -35,6 +36,7 @@ Row
                        - (media.visible ? media.width + root.spacing : 0)))
         scrolling: hover.hovered
         anchors.verticalCenter: parent.verticalCenter
+        TapHandler { onTapped: root.clicked() }
     }
             // --- Media: only while a player exists ---
     Row
