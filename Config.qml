@@ -6,15 +6,25 @@ import Quickshell.Io
 
 Singleton
 {
-    // Optional fixed job per monitor name, from ~/.config/sys-shell/monitors.json:
-    //   { "DP-1": "main", "DP-2": "telemetry", "HDMI-A-1": "media" }
+    // Optional fixed job per monitor, from ~/.config/sys-shell/monitors.json:
+    //   { "URW1VA8Z": "main", "7JK8G68V1PCL": "telemetry", "SE790C": "media" }
+    // The SETTINGS window writes this file (DISPLAYS tab), keyed by screenKey().
     // Screens not in the file (or no file at all) get a job automatically, by shape.
     // Kept outside the repo: it's one machine's own layout.
     property var fixedRoles: ({})
+    readonly property string configDir: Quickshell.env("HOME") + "/.config/sys-shell"
+
+    // The folder may not exist before the first save
+    Process
+    {
+        command: ["mkdir", "-p", configDir]
+        running: true
+    }
 
     FileView
     {
-        path: Quickshell.env("HOME") + "/.config/sys-shell/monitors.json"
+        id: monitorsFile
+        path: configDir + "/monitors.json"
         printErrors: false          // no file = all automatic, that's fine
         watchChanges: true          // edit the file and the bars move right away
         onFileChanged: reload()
@@ -77,10 +87,37 @@ Singleton
         return "media"
     }
 
-    // The job of a screen: monitors.json if it lists this screen, else automatic
+    // What monitors.json calls a screen: its serial number (follows the monitor to any
+    // port), else its model (some monitors report no serial), else its port name.
+    function screenKey(screen)
+    {
+        if (screen.serialNumber !== "") return screen.serialNumber
+        if (screen.model !== "") return screen.model
+        return screen.name
+    }
+
+    // The job of a screen: monitors.json (by key, or by port name if written by hand), else automatic
     function screenRole(screen)
     {
-        return fixedRoles[screen.name] ?? autoRole(screen)
+        return fixedRoles[screenKey(screen)] ?? fixedRoles[screen.name] ?? autoRole(screen)
+    }
+
+    // Is this screen's job pinned in monitors.json, or automatic?
+    function isFixed(screen)
+    {
+        return (screenKey(screen) in fixedRoles) || (screen.name in fixedRoles)
+    }
+
+    // Pin a job ("main", "telemetry", "media"), or "auto" to let the rules decide. Saves right away.
+    function setRole(screen, role)
+    {
+        let copy = Object.assign({}, fixedRoles)
+        delete copy[screen.name]                // old hand-written entries for this screen
+        delete copy[screen.model]
+        delete copy[screen.serialNumber]
+        if (role !== "auto") copy[screenKey(screen)] = role
+        fixedRoles = copy
+        monitorsFile.setText(JSON.stringify(copy, null, 4))
     }
 
     // Is there a screen with the telemetry role right now?
@@ -90,7 +127,7 @@ Singleton
     readonly property var mainScreen:
         sortedScreens().find(s => screenRole(s) === "main") ?? Quickshell.screens[0]
 
-            // Dashboard tabs, in order. Remove a name to hide that tab, move one to reorder.
-            // All of them: home, media, alerts, week, focus, wall, system
+    // Dashboard tabs, in order. Remove a name to hide that tab, move one to reorder.
+    // All of them: home, media, alerts, week, focus, wall, system
     readonly property var dashboardTabs: ["home", "media", "alerts", "week", "focus", "wall", "system"]
 }

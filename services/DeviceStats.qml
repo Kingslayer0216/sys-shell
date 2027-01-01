@@ -20,6 +20,16 @@ Singleton
     property int mouseBattery: 0
     property bool mouseCharging: false
 
+    // --- Terra Pro mouse (Compx dongle) ---
+    property bool terraOn: false
+    property int terraBattery: 0
+    property bool terraCharging: false
+    property int terraMisses: 0     // asleep mouse = no answer, so hide only after 2 misses in a row
+
+    // --- Kernel batteries: controllers etc. from /sys/class/power_supply ---
+    // [{ id, name, battery, charging, mac }]
+    property var kernelBatteries: []
+
             // --- LAPTOP: laptop battery via UPower (untested) ---
     // null on desktops, so nothing shows up
     property var laptopBattery: (UPower.displayDevice?.isLaptopBattery && UPower.displayDevice?.isPresent)
@@ -49,11 +59,26 @@ Singleton
         if (mouseOn)
             list.push({ name: "AEROX 9", type: "mouse", battery: mouseBattery,
                         charging: mouseCharging, source: "rivalcfg" })
+
+        if (terraOn)
+            list.push({ name: "TERRA PRO", type: "mouse", battery: terraBattery,
+                        charging: terraCharging, source: "compx" })
+
+        let btWithBattery = []
         for (const d of Bluetooth.devices.values)
         {
             if (!d.connected || !d.batteryAvailable) continue
+            btWithBattery.push(d.address.toLowerCase())
             list.push({ name: d.name, type: typeFor(d.name, d.icon), battery: Math.round(d.battery * 100),
             charging: false, source: "bluetooth" })
+        }
+
+        // Skip kernel entries that BlueZ already showed (same MAC)
+        for (const k of kernelBatteries)
+        {
+            if (k.mac && btWithBattery.includes(k.mac)) continue
+            list.push({ name: k.name, type: typeFor(k.id + " " + k.name, ""), battery: k.battery,
+                        charging: k.charging, source: "kernel" })
         }
 
         return list
@@ -117,11 +142,84 @@ Singleton
         }
     }
 
+    // --- Terra Pro battery (scripts/compx-battery.py, prints one JSON line or nothing) ---
+    Process
+    {
+        id: terraProc
+        command: ["python3", Quickshell.shellDir + "/scripts/compx-battery.py"]
+        running: true
+
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                try
+                {
+                    const d = JSON.parse(text)
+                    terraOn = true
+                    terraBattery = d.percent
+                    terraCharging = d.charging
+                    terraMisses = 0
+                }
+                catch (e)
+                {
+                    // No answer: asleep, off or no dongle
+                    terraMisses++
+                    if (terraMisses >= 2) terraOn = false
+                }
+            }
+        }
+    }
+
+    // --- Kernel batteries (controllers, pens, standard HID dongles) ---
+    // scope "Device" = a peripheral, not the laptop's own battery
+    // One line per battery: sysfs name|model|capacity|status
+    Process
+    {
+        id: kernelProc
+        command: ["sh", "-c",
+            "for d in /sys/class/power_supply/*; do " +
+            "[ \"$(cat $d/scope 2>/dev/null)\" = Device ] || continue; " +
+            "printf '%s|%s|%s|%s\\n' \"${d##*/}\" \"$(cat $d/model_name 2>/dev/null)\" " +
+            "\"$(cat $d/capacity 2>/dev/null)\" \"$(cat $d/status 2>/dev/null)\"; done"]
+        running: true
+
+        stdout: StdioCollector
+        {
+            onStreamFinished:
+            {
+                let list = []
+                for (const line of text.trim().split("\n"))
+                {
+                    const [id, model, capacity, status] = line.split("|")
+                    if (!id || capacity === "") continue
+                    const mac = (id.match(/([0-9a-f]{2}[:_]){5}[0-9a-f]{2}/i)?.[0] ?? "")
+                                .replace(/_/g, ":").toLowerCase()
+                    list.push({ id: id, name: nameFor(id, model), battery: parseInt(capacity),
+                                charging: status === "Charging", mac: mac })
+                }
+                kernelBatteries = list
+            }
+        }
+    }
+
+    // Nice names for kernel batteries ("ps-controller-battery-44:46:..." → "DUALSENSE")
+    function nameFor(id, model)
+    {
+        if (id.startsWith("ps-controller")) return "DUALSENSE"
+        if (id.startsWith("xpadneo") || id.startsWith("xbox")) return "XBOX PAD"
+        if (id.startsWith("nintendo")) return "SWITCH PAD"
+        if (model) return model.toUpperCase()
+        return id.replace(/[-_]battery.*$/, "").toUpperCase()
+    }
+
     // Fresh numbers from every source (timer + when a panel opens)
     function refresh()
     {
         headsetProc.running = true
         mouseProc.running = true
+        terraProc.running = true
+        kernelProc.running = true
         checkBtVersions()
     }
 
@@ -188,7 +286,7 @@ Singleton
         }
     }
 
-    // Every 30 s: batteries change slowly
+    // Every 10 min: batteries change slowly, and asking wakes the mouse and headset
     Timer
     {
         interval: 10 * 60000
@@ -196,6 +294,15 @@ Singleton
         repeat: true
         triggeredOnStart: true
         onTriggered: refresh()
+    }
+
+    // Kernel batteries every minute: just reading files, wakes nothing
+    Timer
+    {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: kernelProc.running = true
     }
 
         // --- Battery history for the drain timer: name → [{ time, battery }], oldest first ---

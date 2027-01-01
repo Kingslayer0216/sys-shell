@@ -39,5 +39,6 @@ ShellRoot
     Launcher {}
     LockScreen {}
     CaptureBar {}
+    SettingsWindow {}
     NotificationPopups {}
 }

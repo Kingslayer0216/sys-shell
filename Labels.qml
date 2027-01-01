@@ -65,7 +65,10 @@ Singleton
         confirm:     ["照合",   "チェック"],
         allow:       ["許可",   "アクセス"],
         display:     ["表示",   "ディスプレイ"],
-        delete:      ["削除",   "デリート"]
+        delete:      ["削除",   "デリート"],
+
+        // --- Settings ---
+        settings:    ["設定",   "セッティング"]
     })
 
     // The label for a key in the current style ("" when off, or for an unknown key)
