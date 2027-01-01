@@ -302,7 +302,39 @@ Singleton
         interval: 60000
         running: true
         repeat: true
-        onTriggered: kernelProc.running = true
+        onTriggered:
+        {
+            kernelProc.running = true
+
+            // A minute tick that took much longer than a minute = the PC was asleep
+            const now = Date.now()
+            if (now - lastTick > 3 * 60000) setDongleClock()
+            lastTick = now
+        }
+    }
+
+        // --- Terra Pro dongle clock (scripts/compx-clock.py) ---
+    // The dongle forgets the time when it loses power, so: at start, every hour, after suspend
+    property double lastTick: Date.now()
+
+    Process
+    {
+        id: clockProc
+        command: ["python3", Quickshell.shellDir + "/scripts/compx-clock.py"]
+        running: true
+    }
+
+    function setDongleClock()
+    {
+        clockProc.running = true
+    }
+
+    Timer
+    {
+        interval: 60 * 60000
+        running: true
+        repeat: true
+        onTriggered: setDongleClock()
     }
 
         // --- Battery history for the drain timer: name → [{ time, battery }], oldest first ---
