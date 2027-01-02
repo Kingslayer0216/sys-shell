@@ -40,5 +40,6 @@ ShellRoot
     LockScreen {}
     CaptureBar {}
     SettingsWindow {}
+    NightPreview {}
     NotificationPopups {}
 }
