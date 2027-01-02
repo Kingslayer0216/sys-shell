@@ -12,6 +12,14 @@ Singleton
         // --- Look ---
     property alias labelStyle: adapter.labelStyle
 
+        // --- Night mode (services/NightLight.qml) ---
+    property alias nightMode: adapter.nightMode
+    property alias nightTemp: adapter.nightTemp
+
+        // --- Game profiles (services/Games.qml) ---
+    // [{ cls, name, profile }]. Assign a new list to change it, so it saves
+    property alias games: adapter.games
+
             // --- Settings window ---
     // Here instead of in SettingsWindow, so the dashboard (and anything else) can open it
     property bool open: false
@@ -22,7 +30,10 @@ Singleton
         screen = onScreen ?? null
         open = !open
     }
-    
+
+    // Night mode has to start with the shell, not when the settings window opens
+    Component.onCompleted: NightLight.start()
+
         // --- The file ---
     // Built here, not from Config: services/ can't see the root folder's singletons
     readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/sys-shell"
@@ -49,6 +60,9 @@ Singleton
         {
             id: adapter
             property string labelStyle: "mix"   // kanji, katakana, mix, off
+            property bool nightMode: false
+            property int nightTemp: 4000        // kelvin: 6500 = normal, lower = warmer
+            property var games: []              // see Games.qml
         }
     }
 }

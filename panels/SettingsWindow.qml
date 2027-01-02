@@ -8,7 +8,7 @@ import qs
 
 // SETTINGS // 設定: one window for everything that's set per machine.
 // Opened with SUPER + comma (keybinds.lua sends quickshell:settings). Escape or click outside closes.
-// Tabs: LOOK, DISPLAYS; more later (dashboard tabs, keybinds...).
+// Tabs: LOOK, DISPLAYS, MONITORS (brightness + night mode), GAMES (VRR profiles); more later (dashboard tabs, keybinds...).
 // Open state lives in Settings (services/Settings.qml), so the dashboard can open it too.
 PanelWindow
 {
@@ -109,6 +109,18 @@ PanelWindow
                 text: "DISPLAYS"
                 selected: root.tab === "displays"
                 onClicked: root.tab = "displays"
+            }
+            CutButton
+            {
+                text: "MONITORS"
+                selected: root.tab === "monitors"
+                onClicked: root.tab = "monitors"
+            }
+            CutButton
+            {
+                text: "GAMES"
+                selected: root.tab === "games"
+                onClicked: root.tab = "games"
             }
         }
 
@@ -274,6 +286,390 @@ PanelWindow
                                 selected: row.fixed && row.role === "media"
                                 onClicked: Config.setRole(row.screen, "media")
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- MONITORS: brightness per screen over DDC/CI (services/Monitors.qml) ---
+        Column
+        {
+            id: monitorsTab
+            visible: root.tab === "monitors"
+            width: parent.width
+            spacing: Theme.unit
+
+            // Scan each time the tab opens (monitors may have changed)
+            onVisibleChanged: if (visible) Monitors.scan()
+
+            Item
+            {
+                width: parent.width
+                height: rescanButton.height
+
+                Text
+                {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: !Monitors.available ? "DDCUTIL NOT INSTALLED // sudo pacman -S ddcutil"
+                        : Monitors.scanning ? "SCANNING MONITORS..."
+                        : "Drag or scroll to set brightness. Needs i2c-dev loaded."
+                    color: Monitors.available ? Theme.dim : Theme.warn
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize - 1
+                }
+                CutButton
+                {
+                    id: rescanButton
+                    anchors.right: parent.right
+                    text: "RESCAN"
+                    onClicked: Monitors.scan()
+                }
+            }
+
+            // --- Night mode: every screen at once (hyprsunset) ---
+            Item
+            {
+                width: parent.width
+                height: Theme.unit * 8
+
+                CutPanel
+                {
+                    anchors.fill: parent
+                    fill: Theme.panel
+                    stroke: Settings.nightMode ? Theme.active : Theme.line
+                }
+
+                Text
+                {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.margins: Theme.unit * 1.5
+                    text: "NIGHT MODE  // ALL SCREENS"
+                    color: Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                Row
+                {
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: Theme.unit
+                    spacing: Theme.unit
+
+                    Text
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Settings.nightTemp + " K"
+                        color: Settings.nightMode ? Theme.active : Theme.dim
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                    }
+                    CutButton
+                    {
+                        text: Settings.nightMode ? "ON" : "OFF"
+                        selected: Settings.nightMode
+                        onClicked: Settings.nightMode = !Settings.nightMode
+                    }
+                }
+
+                // 2500 K (very warm) ... 6500 K (normal)
+                Item
+                {
+                    id: nightSlider
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: Theme.unit * 1.5
+                    height: Theme.unit * 2
+                    opacity: Settings.nightMode ? 1 : 0.4
+                    property real amount: (Settings.nightTemp - 2500) / 4000
+
+                    Rectangle       // track
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        height: 4
+                        gradient: Gradient
+                        {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: "#ff8a3d" }     // warm
+                            GradientStop { position: 1; color: "#cfe6ff" }     // normal
+                        }
+                    }
+                    Rectangle       // handle
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: parent.width * nightSlider.amount - width / 2
+                        width: 4
+                        height: parent.height
+                        color: Theme.text
+                    }
+
+                    MouseArea
+                    {
+                        anchors.fill: parent
+                        function setFrom(x)
+                        {
+                            const t = 2500 + Math.max(0, Math.min(1, x / width)) * 4000
+                            Settings.nightTemp = Math.round(t / 100) * 100
+                        }
+                        onPressed: mouse => setFrom(mouse.x)
+                        onPositionChanged: mouse => { if (pressed) setFrom(mouse.x) }
+                        onWheel: wheel => Settings.nightTemp = Math.max(2500, Math.min(6500,
+                            Settings.nightTemp + (wheel.angleDelta.y > 0 ? 100 : -100)))
+                    }
+                }
+            }
+
+            Repeater
+            {
+                model: Config.sortedScreens()
+                delegate: Item
+                {
+                    id: mon
+                    required property var modelData
+                    property string name: modelData.name
+                    property bool ddc: Monitors.has(name)
+
+                    width: parent.width
+                    height: Theme.unit * 8
+
+                    CutPanel
+                    {
+                        anchors.fill: parent
+                        fill: Theme.panel
+                        stroke: Theme.line
+                    }
+
+                    // DP-1 · Legion 34W-2c
+                    Text
+                    {
+                        id: monName
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: Theme.unit * 1.5
+                        text: mon.name + "  " + (mon.modelData.model || "")
+                        color: Theme.text
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                    }
+                    Text
+                    {
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Theme.unit * 1.5
+                        text: mon.ddc ? "BRIGHTNESS " + Monitors.value(mon.name) + "%"
+                            : Monitors.scanning ? "..." : "NO DDC"
+                        color: mon.ddc ? Theme.active : Theme.dim
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize
+                    }
+
+                    // --- Slider ---
+                    Item
+                    {
+                        id: slider
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.margins: Theme.unit * 1.5
+                        height: Theme.unit * 2
+                        opacity: mon.ddc ? 1 : 0.3
+
+                        Rectangle       // track
+                        {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width
+                            height: 4
+                            color: Theme.line
+                        }
+                        Rectangle       // filled part
+                        {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width * Monitors.value(mon.name) / Monitors.max(mon.name)
+                            height: 4
+                            color: Theme.active
+                        }
+                        Rectangle       // handle
+                        {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: parent.width * Monitors.value(mon.name) / Monitors.max(mon.name) - width / 2
+                            width: 4
+                            height: parent.height
+                            color: Theme.text
+                        }
+
+                        MouseArea
+                        {
+                            anchors.fill: parent
+                            enabled: mon.ddc
+                            function setFrom(x)
+                            {
+                                Monitors.setBrightness(mon.name, x / width * Monitors.max(mon.name))
+                            }
+                            onPressed: mouse => setFrom(mouse.x)
+                            onPositionChanged: mouse => { if (pressed) setFrom(mouse.x) }
+                            onWheel: wheel => Monitors.setBrightness(mon.name,
+                                Monitors.value(mon.name) + (wheel.angleDelta.y > 0 ? 5 : -5))
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- GAMES: which games get VRR, which run at a fixed refresh (services/Games.qml) ---
+        Column
+        {
+            id: gamesTab
+            visible: root.tab === "games"
+            width: parent.width
+            spacing: Theme.unit
+            property bool picking: false        // the open-windows list is showing
+
+            Text
+            {
+                width: parent.width
+                text: "VRR flickers on some panels (VA, OLED), worst with HDR and big FPS swings. "
+                    + "FIXED and HDR keep the refresh rate locked for that game. "
+                    + "Games in gamescope all share the class 'gamescope'."
+                wrapMode: Text.Wrap
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize - 1
+            }
+
+            // Add from the windows that are open right now (start the game first)
+            CutButton
+            {
+                text: gamesTab.picking ? "DONE" : "+ ADD FROM OPEN WINDOWS"
+                selected: gamesTab.picking
+                onClicked:
+                {
+                    gamesTab.picking = !gamesTab.picking
+                    if (gamesTab.picking) Games.scanWindows()
+                }
+            }
+
+            Repeater
+            {
+                model: gamesTab.picking ? Games.windows : []
+                delegate: Item
+                {
+                    required property var modelData
+                    width: parent.width
+                    height: addButton.height
+
+                    Text
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - addButton.width - Theme.unit
+                        elide: Text.ElideRight
+                        text: modelData.cls + "  ·  " + modelData.title
+                        color: Theme.text
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                    }
+                    CutButton
+                    {
+                        id: addButton
+                        anchors.right: parent.right
+                        text: Settings.games.some(g => g.cls === modelData.cls) ? "ADDED" : "ADD"
+                        onClicked: Games.add(modelData.cls, modelData.title)
+                    }
+                }
+            }
+
+            Text
+            {
+                visible: Settings.games.length === 0 && !gamesTab.picking
+                text: "NO GAMES YET // START ONE, THEN ADD IT FROM OPEN WINDOWS"
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize - 1
+                font.letterSpacing: 1
+            }
+
+            // One card per game
+            Repeater
+            {
+                model: Settings.games
+                delegate: Item
+                {
+                    id: game
+                    required property var modelData
+                    property var profile: Games.profiles[modelData.profile] ?? Games.profiles.vrr
+
+                    width: parent.width
+                    height: gameInfo.height + Theme.unit * 3
+
+                    CutPanel
+                    {
+                        anchors.fill: parent
+                        fill: Theme.panel
+                        stroke: game.profile.fixed ? Theme.active : Theme.line
+                    }
+
+                    Column
+                    {
+                        id: gameInfo
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Theme.unit * 1.5
+                        spacing: Theme.unit / 2
+
+                        // Name · class, and REMOVE
+                        Item
+                        {
+                            width: parent.width
+                            height: removeButton.height
+                            Text
+                            {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - removeButton.width - Theme.unit
+                                elide: Text.ElideRight
+                                text: game.modelData.name + "  ·  " + game.modelData.cls
+                                color: Theme.text
+                                font.family: Theme.font
+                                font.pixelSize: Theme.fontSize
+                            }
+                            CutButton
+                            {
+                                id: removeButton
+                                anchors.right: parent.right
+                                text: "REMOVE"
+                                accent: Theme.warn
+                                onClicked: Games.remove(game.modelData.cls)
+                            }
+                        }
+
+                        // Profile buttons
+                        Row
+                        {
+                            spacing: Theme.unit / 2
+                            Repeater
+                            {
+                                model: Games.profileOrder
+                                delegate: CutButton
+                                {
+                                    required property string modelData
+                                    text: Games.profiles[modelData].name
+                                    selected: game.modelData.profile === modelData
+                                    onClicked: Games.setProfile(game.modelData.cls, modelData)
+                                }
+                            }
+                        }
+
+                        // What this profile means / how to set the game up
+                        Text
+                        {
+                            width: parent.width
+                            text: game.profile.hint
+                            wrapMode: Text.Wrap
+                            color: game.profile.fixed ? Theme.active : Theme.info
+                            font.family: Theme.font
+                            font.pixelSize: Theme.fontSize - 1
                         }
                     }
                 }
