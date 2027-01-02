@@ -258,7 +258,7 @@ PanelWindow
         anchor.window: bar
         anchor.rect.x: islandPanel.x
         anchor.rect.y: bar.height + Theme.unit
-        visible: bar.powerOpen
+        visible: bar.powerOpen 
     }
             // --- DASHBOARD popup (centered under the target) ---
     Dashboard
@@ -267,6 +267,7 @@ PanelWindow
         anchor.rect.x: centerPanel.x + centerPanel.width / 2 - implicitWidth / 2
         anchor.rect.y: bar.height + Theme.unit
         visible: bar.dashboardOpen
+        onSettingsRequested: { bar.dashboardOpen = false; Settings.toggle(bar.screen) }
     }
 
     // --- Connecting lines ---

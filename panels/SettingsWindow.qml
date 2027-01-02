@@ -8,13 +8,13 @@ import qs
 
 // SETTINGS // 設定: one window for everything that's set per machine.
 // Opened with SUPER + comma (keybinds.lua sends quickshell:settings). Escape or click outside closes.
-// Tabs: DISPLAYS now; more later (labels, dashboard tabs, keybinds...).
+// Tabs: LOOK, DISPLAYS; more later (dashboard tabs, keybinds...).
+// Open state lives in Settings (services/Settings.qml), so the dashboard can open it too.
 PanelWindow
 {
     id: root
-    property bool open: false
-    property string tab: "displays"
-    visible: open
+    property string tab: "look"
+    visible: Settings.open
 
     // Whole screen, on top, takes the keyboard (same recipe as the launcher)
     anchors
@@ -24,7 +24,7 @@ PanelWindow
         left: true
         right: true
     }
-    screen: Config.mainScreen
+    screen: Settings.screen ?? Config.mainScreen     // the dashboard's monitor, else main
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -35,14 +35,14 @@ PanelWindow
     {
         name: "settings"
         description: "Open the settings"
-        onPressed: root.open = !root.open
+        onPressed: Settings.toggle()
     }
 
     // Click outside the box closes
     MouseArea
     {
         anchors.fill: parent
-        onClicked: root.open = false
+        onClicked: Settings.open = false
     }
 
     // --- The box ---
@@ -68,7 +68,7 @@ PanelWindow
         spacing: Theme.unit * 1.5
 
         focus: true
-        Keys.onEscapePressed: root.open = false
+        Keys.onEscapePressed: Settings.open = false
 
         // --- Header ---
         Item
@@ -90,7 +90,7 @@ PanelWindow
                 id: closeButton
                 anchors.right: parent.right
                 text: "CLOSE"
-                onClicked: root.open = false
+                onClicked: Settings.open = false
             }
         }
 
@@ -100,9 +100,67 @@ PanelWindow
             spacing: Theme.unit / 2
             CutButton
             {
+                text: "LOOK"
+                selected: root.tab === "look"
+                onClicked: root.tab = "look"
+            }
+            CutButton
+            {
                 text: "DISPLAYS"
                 selected: root.tab === "displays"
                 onClicked: root.tab = "displays"
+            }
+        }
+
+        // --- LOOK: how the shell shows things ---
+        Column
+        {
+            visible: root.tab === "look"
+            width: parent.width
+            spacing: Theme.unit
+
+            Text
+            {
+                text: "JAPANESE LABELS"
+                color: Theme.text
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
+                font.letterSpacing: 2
+            }
+            Text
+            {
+                width: parent.width
+                text: "MIX uses katakana for short words and kanji for the rest. OFF hides them."
+                wrapMode: Text.Wrap
+                color: Theme.dim
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize - 1
+            }
+
+            // One button per style; clicking saves to settings.json by itself
+            Row
+            {
+                spacing: Theme.unit / 2
+                Repeater
+                {
+                    model: ["kanji", "katakana", "mix", "off"]
+                    delegate: CutButton
+                    {
+                        required property string modelData
+                        text: modelData.toUpperCase()
+                        selected: Settings.labelStyle === modelData
+                        onClicked: Settings.labelStyle = modelData
+                    }
+                }
+            }
+
+            // Preview: updates as soon as a button is clicked
+            Text
+            {
+                text: "PREVIEW  " + Labels.title("DASHBOARD", "dashboard") + "   " + Labels.title("SETTINGS", "settings")
+                color: Theme.info
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
             }
         }
 

@@ -8,6 +8,7 @@ import qs
 // Tabs like the launcher's. Which tabs show, and in what order, comes from
 // Config.dashboardTabs, so people can drop the ones they don't want.
 // Each tab is its own file in panels/dashboard/, loaded only while it's open.
+// The SETTINGS button asks the bar to close this and open the settings window.
 PopupWindow
 {
     id: root
@@ -30,6 +31,8 @@ PopupWindow
     property var tabs: Config.dashboardTabs.filter(key => key in allTabs).map(key => allTabs[key])
     property int tab: 0
     property var current: tabs[tab] ?? null
+
+    signal settingsRequested()
 
     CutPanel
     {
@@ -73,22 +76,37 @@ PopupWindow
             }
         }
 
-        // --- Tabs ---
-        Row
+        // --- Tabs, and the settings button on the right ---
+        Item
         {
-            spacing: Theme.unit / 2
+            width: parent.width
+            height: settingsButton.height
 
-            Repeater
+            Row
             {
-                model: root.tabs
-                delegate: CutButton
+                spacing: Theme.unit / 2
+
+                Repeater
                 {
-                    required property var modelData
-                    required property int index
-                    text: modelData.name
-                    selected: root.tab === index
-                    onClicked: root.tab = index
+                    model: root.tabs
+                    delegate: CutButton
+                    {
+                        required property var modelData
+                        required property int index
+                        text: modelData.name
+                        selected: root.tab === index
+                        onClicked: root.tab = index
+                    }
                 }
+            }
+
+            CutButton
+            {
+                id: settingsButton
+                anchors.right: parent.right
+                text: "⚙ SETTINGS"
+                accent: Theme.info
+                onClicked: root.settingsRequested()
             }
         }
 

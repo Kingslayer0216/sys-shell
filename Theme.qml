@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "services"
 
 Singleton {
     // --- Base ---
@@ -25,7 +26,8 @@ Singleton {
     readonly property int kanjiOffset: 1
 
     // Japanese labels: "kanji", "katakana", "mix" or "off" (see Labels.qml)
-    readonly property string labelStyle: "mix"
+    // Set in ~/.config/sys-shell/settings.json (see services/Settings.qml)
+    readonly property string labelStyle: Settings.labelStyle
 
     // --- Fonts ---
     readonly property string font: "Share Tech Mono"
